@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0b0f17;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #09090d;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.gaming-header {
+  background: linear-gradient(180deg, #1b1822 0%, #131318 100%);
+  border-bottom: 1px solid rgba(229, 9, 47, 0.35);
+  box-shadow: 0 4px 20px rgba(229, 9, 47, 0.12);
+}
+
+.gaming-panel {
+  background: linear-gradient(180deg, #1a1921 0%, #141419 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes intro-overlay-out {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes plane-swoosh {
+  0% {
+    transform: translate(-35vw, 38vh) rotate(-21deg) scale(0.72);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(2vw, -2vh) rotate(-17deg) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(58vw, -44vh) rotate(-13deg) scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes speed-streak {
+  0% {
+    transform: translateX(-110%) rotate(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(130%) rotate(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes logo-surge {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) skewX(-6deg);
+    filter: blur(4px);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.04) skewX(-4deg);
+    filter: blur(0);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1) skewX(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) skewX(-4deg);
+  }
+}
+
+@keyframes sonic-ring {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-intro-overlay {
+  animation: intro-overlay-out 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-plane-swoosh {
+  animation: plane-swoosh 1.25s cubic-bezier(0.18, 0.86, 0.32, 1) forwards;
+}
+
+.animate-logo-surge {
+  animation: logo-surge 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sonic-ring {
+  animation: sonic-ring 0.9s ease-out 0.32s forwards;
+}
+
+.animate-speed-streak {
+  animation: speed-streak 0.95s ease-out forwards;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d131f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243046;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

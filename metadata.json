@@ -1,0 +1,8 @@
+{
+  "name": "Remix AeroPulse Aviator",
+  "description": "Real-time Aviator crash flight game with multi-provider account gate, ₹100–₹25,000 wallet limits, and live admin flight control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
