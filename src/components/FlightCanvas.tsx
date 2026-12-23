@@ -5,12 +5,14 @@ interface FlightCanvasProps {
   flight: LiveFlightSnapshot;
   waitingSeconds: number;
   lastCashoutBanner: { slot: number; mult: number; amount: number } | null;
+  isAdmin?: boolean;
 }
 
 export function FlightCanvas({
   flight,
   waitingSeconds,
   lastCashoutBanner,
+  isAdmin = false,
 }: FlightCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -322,17 +324,21 @@ export function FlightCanvas({
     >
       <canvas ref={canvasRef} className="relative z-10 w-full h-full block" />
 
-      {/* Quiet round info top-left */}
+      {/* Quiet round info top-left (mode visible to admin only) */}
       <div className="absolute top-2.5 left-7 z-20 flex items-center gap-2 text-[11px] text-neutral-400 font-mono tabular-nums">
         <span>#{flight.roundNumber}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {flight.flightMode === 'auto'
-            ? 'Auto'
-            : flight.flightMode === 'manual'
-            ? 'Manual'
-            : 'Free Fly'}
-        </span>
+        {isAdmin && flight.flightMode && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              {flight.flightMode === 'auto'
+                ? 'Auto'
+                : flight.flightMode === 'manual'
+                ? 'Manual'
+                : 'Free Fly'}
+            </span>
+          </>
+        )}
       </div>
 
       {/* Cashout Toast */}

@@ -1,0 +1,3783 @@
+{
+  "users": [
+    {
+      "id": "admin-root",
+      "name": "Owner Admin",
+      "email": "earningplatformservice@gmail.com",
+      "passwordHash": "8efeb674d4dfd89a59a4e7bdb761a3017d7c65e164e209ea660ae9a65277d21040e69b0426560a06d989fb0f21fd0a18e1522b64906bbc760403fa7908e6318a",
+      "passwordSalt": "e5433b7a4594a8e458ca6756acaa5933",
+      "provider": "email",
+      "role": "admin",
+      "balance": 0,
+      "totalDeposited": 0,
+      "hasDeposited": false,
+      "createdAt": "2026-12-23T01:33:28.160Z",
+      "inviteCode": "AV-C436B4",
+      "avatarId": "fox"
+    }
+  ],
+  "sessions": {
+    "6e5a5e4108bb80da4c625e550325f0607519ae03ce2931bd": "admin-root"
+  },
+  "transactions": [],
+  "rounds": [
+    {
+      "id": "r-1797996679956-2e14376e",
+      "roundNumber": 1422,
+      "crashPoint": 3.34,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:31:37.829Z"
+    },
+    {
+      "id": "r-1797996660135-663e8378",
+      "roundNumber": 1421,
+      "crashPoint": 2.86,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:31:16.556Z"
+    },
+    {
+      "id": "r-1797996648581-e6bfd27d",
+      "roundNumber": 1420,
+      "crashPoint": 1.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:30:56.735Z"
+    },
+    {
+      "id": "r-1797996628287-2adf252f",
+      "roundNumber": 1419,
+      "crashPoint": 3.01,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:30:45.181Z"
+    },
+    {
+      "id": "r-1797996618287-498de54a",
+      "roundNumber": 1418,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:30:24.861Z"
+    },
+    {
+      "id": "r-1797996607200-2e3efaef",
+      "roundNumber": 1417,
+      "crashPoint": 1.16,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:30:14.840Z"
+    },
+    {
+      "id": "r-1797996586222-d3815eac",
+      "roundNumber": 1416,
+      "crashPoint": 3.24,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:30:03.754Z"
+    },
+    {
+      "id": "r-1797996563875-4623e66c",
+      "roundNumber": 1415,
+      "crashPoint": 3.74,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:29:42.782Z"
+    },
+    {
+      "id": "r-1797996544171-804c5a5c",
+      "roundNumber": 1414,
+      "crashPoint": 2.82,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:29:20.440Z"
+    },
+    {
+      "id": "r-1797996526034-fdb60a6e",
+      "roundNumber": 1413,
+      "crashPoint": 2.39,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:29:00.744Z"
+    },
+    {
+      "id": "r-1797996511940-549bbb9d",
+      "roundNumber": 1412,
+      "crashPoint": 1.57,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:28:42.605Z"
+    },
+    {
+      "id": "r-1797996491271-cbf16cb9",
+      "roundNumber": 1411,
+      "crashPoint": 3.12,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:28:28.509Z"
+    },
+    {
+      "id": "r-1797996480100-11d48b91",
+      "roundNumber": 1410,
+      "crashPoint": 1.17,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:28:07.827Z"
+    },
+    {
+      "id": "r-1797996462519-ade7d1e0",
+      "roundNumber": 1409,
+      "crashPoint": 2.24,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:27:56.659Z"
+    },
+    {
+      "id": "r-1797996451921-c81affee",
+      "roundNumber": 1408,
+      "crashPoint": 1.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:27:39.119Z"
+    },
+    {
+      "id": "r-1797996439295-551283f0",
+      "roundNumber": 1407,
+      "crashPoint": 1.35,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:27:28.513Z"
+    },
+    {
+      "id": "r-1797996427681-26af189d",
+      "roundNumber": 1406,
+      "crashPoint": 1.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:27:15.858Z"
+    },
+    {
+      "id": "r-1797996409642",
+      "roundNumber": 1405,
+      "crashPoint": 2.36,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:27:04.235Z"
+    },
+    {
+      "id": "r-1797996384123-48225a7f",
+      "roundNumber": 1404,
+      "crashPoint": 2.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:26:37.680Z"
+    },
+    {
+      "id": "r-1797996374598-df1080a3",
+      "roundNumber": 1403,
+      "crashPoint": 1,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:26:20.688Z"
+    },
+    {
+      "id": "r-1797996363155-2baae058",
+      "roundNumber": 1402,
+      "crashPoint": 1.2,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:26:11.162Z"
+    },
+    {
+      "id": "r-1797996348083-ab38d293",
+      "roundNumber": 1401,
+      "crashPoint": 1.73,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:25:59.712Z"
+    },
+    {
+      "id": "r-1797996330457-69b1b928",
+      "roundNumber": 1400,
+      "crashPoint": 2.26,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:25:44.635Z"
+    },
+    {
+      "id": "r-1797996319833-620b98aa",
+      "roundNumber": 1399,
+      "crashPoint": 1.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:25:27.020Z"
+    },
+    {
+      "id": "r-1797996288655-d196b170",
+      "roundNumber": 1398,
+      "crashPoint": 9.92,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:25:16.385Z"
+    },
+    {
+      "id": "r-1797996278682-fc0fdb75",
+      "roundNumber": 1397,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:24:45.255Z"
+    },
+    {
+      "id": "r-1797996261768-176b3c1b",
+      "roundNumber": 1396,
+      "crashPoint": 2.1,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:24:35.282Z"
+    },
+    {
+      "id": "r-1797996250083-af88ae14",
+      "roundNumber": 1395,
+      "crashPoint": 1.23,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:24:18.325Z"
+    },
+    {
+      "id": "r-1797996229922-1f47b031",
+      "roundNumber": 1394,
+      "crashPoint": 2.97,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:24:06.681Z"
+    },
+    {
+      "id": "r-1797996212017-652b817a",
+      "roundNumber": 1393,
+      "crashPoint": 2.33,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:23:46.483Z"
+    },
+    {
+      "id": "r-1797996201389-bb4a516b",
+      "roundNumber": 1392,
+      "crashPoint": 1.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:23:28.574Z"
+    },
+    {
+      "id": "r-1797996190860-427ff7cf",
+      "roundNumber": 1391,
+      "crashPoint": 1.1,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:23:17.949Z"
+    },
+    {
+      "id": "r-1797996156512-90103e80",
+      "roundNumber": 1390,
+      "crashPoint": 14.18,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:23:07.423Z"
+    },
+    {
+      "id": "r-1797996135668-62e0f450",
+      "roundNumber": 1389,
+      "crashPoint": 3.19,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:22:33.067Z"
+    },
+    {
+      "id": "r-1797996119428-250b001e",
+      "roundNumber": 1388,
+      "crashPoint": 1.96,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:22:12.225Z"
+    },
+    {
+      "id": "r-1797996106645-cb6da470",
+      "roundNumber": 1387,
+      "crashPoint": 1.37,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:21:55.979Z"
+    },
+    {
+      "id": "r-1797996089164",
+      "roundNumber": 1386,
+      "crashPoint": 2.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:21:43.241Z"
+    },
+    {
+      "id": "r-1797996058059-5e3a18b5",
+      "roundNumber": 1385,
+      "crashPoint": 8.27,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:21:24.182Z"
+    },
+    {
+      "id": "r-1797996041421-2ce0fb9a",
+      "roundNumber": 1384,
+      "crashPoint": 2.03,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:20:54.612Z"
+    },
+    {
+      "id": "r-1797996013393-8a116814",
+      "roundNumber": 1383,
+      "crashPoint": 7,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:20:37.984Z"
+    },
+    {
+      "id": "r-1797996000518-453ac82c",
+      "roundNumber": 1382,
+      "crashPoint": 1.39,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:20:09.990Z"
+    },
+    {
+      "id": "r-1797995990497",
+      "roundNumber": 1381,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:19:57.083Z"
+    },
+    {
+      "id": "r-1797995956123-d8cbeb52",
+      "roundNumber": 1380,
+      "crashPoint": 6.83,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:19:40.526Z"
+    },
+    {
+      "id": "r-1797995928792-f4ed2942",
+      "roundNumber": 1379,
+      "crashPoint": 6.5,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:19:12.723Z"
+    },
+    {
+      "id": "r-1797995908987-ee279426",
+      "roundNumber": 1378,
+      "crashPoint": 2.84,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:18:45.345Z"
+    },
+    {
+      "id": "r-1797995878275-42762ec9",
+      "roundNumber": 1377,
+      "crashPoint": 9.43,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:18:25.548Z"
+    },
+    {
+      "id": "r-1797995861829-7683168d",
+      "roundNumber": 1376,
+      "crashPoint": 1.99,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:17:54.827Z"
+    },
+    {
+      "id": "r-1797995833142-828ef7c9",
+      "roundNumber": 1375,
+      "crashPoint": 7.55,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:17:38.423Z"
+    },
+    {
+      "id": "r-1797995810535-b2b7dfc2",
+      "roundNumber": 1374,
+      "crashPoint": 3.87,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:17:09.740Z"
+    },
+    {
+      "id": "r-1797995776466-afdb99c8",
+      "roundNumber": 1373,
+      "crashPoint": 13.81,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:16:47.135Z"
+    },
+    {
+      "id": "r-1797995765938-2d0614ae",
+      "roundNumber": 1372,
+      "crashPoint": 1.1,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:16:13.024Z"
+    },
+    {
+      "id": "r-1797995737186-d792719c",
+      "roundNumber": 1371,
+      "crashPoint": 7.55,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:16:02.489Z"
+    },
+    {
+      "id": "r-1797995727186-3ca18be6",
+      "roundNumber": 1370,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:15:33.779Z"
+    },
+    {
+      "id": "r-1797995714671-51576aa6",
+      "roundNumber": 1369,
+      "crashPoint": 1.33,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:15:23.756Z"
+    },
+    {
+      "id": "r-1797995699864",
+      "roundNumber": 1368,
+      "crashPoint": 1.68,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:15:11.223Z"
+    },
+    {
+      "id": "r-1797995664375-1afe0c13",
+      "roundNumber": 1367,
+      "crashPoint": 1.95,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:14:37.175Z"
+    },
+    {
+      "id": "r-1797995653750-1d1a1b2e",
+      "roundNumber": 1366,
+      "crashPoint": 1.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:14:20.940Z"
+    },
+    {
+      "id": "r-1797995642167-dff2cfb9",
+      "roundNumber": 1365,
+      "crashPoint": 1.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:14:10.319Z"
+    },
+    {
+      "id": "r-1797995611487-d03a7895",
+      "roundNumber": 1364,
+      "crashPoint": 9.4,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:13:58.734Z"
+    },
+    {
+      "id": "r-1797995597149-d6bdcc68",
+      "roundNumber": 1363,
+      "crashPoint": 1.6,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:13:28.044Z"
+    },
+    {
+      "id": "r-1797995582337-25dfb306",
+      "roundNumber": 1362,
+      "crashPoint": 1.68,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:13:13.701Z"
+    },
+    {
+      "id": "r-1797995563541-c6afafab",
+      "roundNumber": 1361,
+      "crashPoint": 2.56,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:12:58.907Z"
+    },
+    {
+      "id": "r-1797995551965-88760d3d",
+      "roundNumber": 1360,
+      "crashPoint": 1.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:12:40.100Z"
+    },
+    {
+      "id": "r-1797995541943-1ffeee11",
+      "roundNumber": 1359,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:12:28.518Z"
+    },
+    {
+      "id": "r-1797995528770-279e9bdc",
+      "roundNumber": 1358,
+      "crashPoint": 1.43,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:12:18.510Z"
+    },
+    {
+      "id": "r-1797995514562-bf5083a9",
+      "roundNumber": 1357,
+      "crashPoint": 1.58,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:12:05.335Z"
+    },
+    {
+      "id": "r-1797995502535-afe78b0f",
+      "roundNumber": 1356,
+      "crashPoint": 1.27,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:11:51.121Z"
+    },
+    {
+      "id": "r-1797995491708-a30535a4",
+      "roundNumber": 1355,
+      "crashPoint": 1.13,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:11:39.099Z"
+    },
+    {
+      "id": "r-1797995481046-8beb7435",
+      "roundNumber": 1354,
+      "crashPoint": 1.11,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:11:28.261Z"
+    },
+    {
+      "id": "r-1797995452658",
+      "roundNumber": 1353,
+      "crashPoint": 7.2,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:11:17.634Z"
+    },
+    {
+      "id": "r-1797995430966-db09b848",
+      "roundNumber": 1352,
+      "crashPoint": 1.73,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:10:42.603Z"
+    },
+    {
+      "id": "r-1797995392985-9136f216",
+      "roundNumber": 1351,
+      "crashPoint": 21.42,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:10:27.523Z"
+    },
+    {
+      "id": "r-1797995382993-584e37dd",
+      "roundNumber": 1350,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:09:49.568Z"
+    },
+    {
+      "id": "r-1797995365508-1eb01620",
+      "roundNumber": 1349,
+      "crashPoint": 2.22,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:09:39.550Z"
+    },
+    {
+      "id": "r-1797995355490-47a809d4",
+      "roundNumber": 1348,
+      "crashPoint": 1.05,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:09:22.066Z"
+    },
+    {
+      "id": "r-1797995344319-b98e90b7",
+      "roundNumber": 1347,
+      "crashPoint": 1.17,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:09:12.051Z"
+    },
+    {
+      "id": "r-1797995328916-49936948",
+      "roundNumber": 1346,
+      "crashPoint": 1.79,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:09:00.878Z"
+    },
+    {
+      "id": "r-1797995314527-c915dbca",
+      "roundNumber": 1345,
+      "crashPoint": 1.61,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:08:45.473Z"
+    },
+    {
+      "id": "r-1797995290316-50273a0f",
+      "roundNumber": 1344,
+      "crashPoint": 4.59,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:08:31.089Z"
+    },
+    {
+      "id": "r-1797995271070-a39f7333",
+      "roundNumber": 1343,
+      "crashPoint": 2.68,
+      "controlSource": "auto",
+      "totalBets": 0,
+      "totalPayouts": 0,
+      "betCount": 0,
+      "endedAt": "2026-12-23T03:08:06.869Z"
+    }
+  ],
+  "settings": {
+    "minLimit": 100,
+    "maxLimit": 25000,
+    "autoApproveDeposits": false,
+    "autoApproveWithdrawals": false,
+    "flightMode": "auto",
+    "nextCrashTarget": null,
+    "flightSpeed": 1,
+    "waitingSeconds": 6,
+    "jazzCashName": "",
+    "jazzCashNumber": "",
+    "jazzCashQrUrl": "",
+    "easyPaisaName": "",
+    "easyPaisaNumber": "",
+    "easyPaisaQrUrl": "",
+    "bankName": "",
+    "bankAccountName": "",
+    "bankAccountNumber": "",
+    "bankQrUrl": "",
+    "siteLocked": false,
+    "siteLockMessage": "Website is temporarily locked by Admin for security updates. Please check back later.",
+    "allowRegistrations": true
+  },
+  "nextRoundNumber": 1423,
+  "balancesZeroedV1": true,
+  "receivingAccounts": [],
+  "games": [
+    {
+      "id": "game-aviator-main",
+      "title": "Aviator",
+      "provider": "AEROPULSE",
+      "category": "Hot",
+      "isHot": true,
+      "launchType": "aviator",
+      "accentColor": "#E5092F",
+      "sortOrder": 0,
+      "enabled": true,
+      "createdAt": "2026-12-23T01:33:28.160Z"
+    },
+    {
+      "id": "game-aviator-x-main",
+      "title": "Aviator X",
+      "provider": "AEROPULSE",
+      "category": "Hot",
+      "isHot": true,
+      "launchType": "aviator_x",
+      "accentColor": "#F5B942",
+      "sortOrder": 1,
+      "enabled": true,
+      "createdAt": "2026-12-23T01:33:28.160Z"
+    },
+    {
+      "id": "game-rocket-main",
+      "title": "Star Rocket",
+      "provider": "AEROPULSE",
+      "category": "Hot",
+      "isHot": true,
+      "launchType": "rocket",
+      "accentColor": "#3B82F6",
+      "sortOrder": 2,
+      "enabled": true,
+      "createdAt": "2026-12-23T01:33:28.160Z"
+    },
+    {
+      "id": "game-live-sports-main",
+      "title": "Live Sports Arena",
+      "provider": "LIVE STREAM",
+      "category": "Hot",
+      "isHot": true,
+      "launchType": "live_sports",
+      "accentColor": "#E5092F",
+      "sortOrder": 3,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:53:14.120Z"
+    },
+    {
+      "id": "game-chicken-road-main",
+      "title": "Chicken Road",
+      "provider": "AEROPULSE",
+      "category": "Mini Games",
+      "isHot": true,
+      "launchType": "chicken_road",
+      "accentColor": "#F5B942",
+      "sortOrder": 4,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:53:14.120Z"
+    },
+    {
+      "id": "game-up-down-main",
+      "title": "7 Up 7 Down",
+      "provider": "AEROPULSE",
+      "category": "Cards",
+      "isHot": true,
+      "launchType": "up_down",
+      "accentColor": "#E5092F",
+      "sortOrder": 5,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:30:18.923Z"
+    },
+    {
+      "id": "game-roulette-main",
+      "title": "European Roulette",
+      "provider": "AEROPULSE",
+      "category": "Cards",
+      "isHot": true,
+      "launchType": "roulette",
+      "accentColor": "#10B981",
+      "sortOrder": 6,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:30:18.923Z"
+    },
+    {
+      "id": "game-garuda-main",
+      "title": "Fortune Garuda 500",
+      "provider": "AEROPULSE",
+      "category": "Slot",
+      "isHot": true,
+      "launchType": "garuda",
+      "accentColor": "#F5B942",
+      "sortOrder": 7,
+      "enabled": true,
+      "createdAt": "2026-12-23T01:33:28.160Z"
+    },
+    {
+      "id": "game-fortune-gems-main",
+      "title": "Fortune Gems",
+      "provider": "AEROPULSE",
+      "category": "Slot",
+      "isHot": true,
+      "launchType": "fortune_gems",
+      "accentColor": "#F5B942",
+      "sortOrder": 8,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:53:14.120Z"
+    },
+    {
+      "id": "game-money-coming-main",
+      "title": "Money Coming",
+      "provider": "AEROPULSE",
+      "category": "Slot",
+      "isHot": false,
+      "launchType": "money_coming",
+      "accentColor": "#10B981",
+      "sortOrder": 9,
+      "enabled": true,
+      "createdAt": "2026-12-23T01:51:37.960Z"
+    },
+    {
+      "id": "game-super-ace-main",
+      "title": "Super Ace",
+      "provider": "AEROPULSE",
+      "category": "Slot",
+      "isHot": false,
+      "launchType": "super_ace",
+      "accentColor": "#F5B942",
+      "sortOrder": 10,
+      "enabled": true,
+      "createdAt": "2026-12-23T02:02:05.931Z"
+    }
+  ],
+  "securityLogs": [
+    {
+      "id": "sec-fcd1b95e-980",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:50.390Z"
+    },
+    {
+      "id": "sec-d60343a4-f34",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:48.255Z"
+    },
+    {
+      "id": "sec-6bc3a996-f73",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:46.221Z"
+    },
+    {
+      "id": "sec-418906b3-4e7",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:44.996Z"
+    },
+    {
+      "id": "sec-369b247e-054",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:39.803Z"
+    },
+    {
+      "id": "sec-dd07f88d-e79",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:37.977Z"
+    },
+    {
+      "id": "sec-79bec552-0ed",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:36.168Z"
+    },
+    {
+      "id": "sec-a9b994d5-596",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:24.692Z"
+    },
+    {
+      "id": "sec-3e377d7e-bc8",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:24.147Z"
+    },
+    {
+      "id": "sec-e0d557e8-f52",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:13.740Z"
+    },
+    {
+      "id": "sec-48e5baab-74d",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:11.786Z"
+    },
+    {
+      "id": "sec-7de2a834-a55",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:10.105Z"
+    },
+    {
+      "id": "sec-265609d9-b1c",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:09.146Z"
+    },
+    {
+      "id": "sec-6c97bc7b-915",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:24:01.927Z"
+    },
+    {
+      "id": "sec-de48b3d5-251",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:59.751Z"
+    },
+    {
+      "id": "sec-c2243dce-eb7",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:57.629Z"
+    },
+    {
+      "id": "sec-64e066b0-a3c",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:56.110Z"
+    },
+    {
+      "id": "sec-27764a0c-91d",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:53.802Z"
+    },
+    {
+      "id": "sec-96d6136c-1c1",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:31.750Z"
+    },
+    {
+      "id": "sec-f53164d7-eca",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:29.896Z"
+    },
+    {
+      "id": "sec-68173f4d-be3",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:27.996Z"
+    },
+    {
+      "id": "sec-ffb3a53f-b1e",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:24.337Z"
+    },
+    {
+      "id": "sec-e8afa082-324",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:22.371Z"
+    },
+    {
+      "id": "sec-e0e4c1ed-993",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:20.185Z"
+    },
+    {
+      "id": "sec-56f4aaeb-3c5",
+      "event": "GAME_SETTINGS",
+      "detail": "Reordered Home Lobby game cards",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:23:18.002Z"
+    },
+    {
+      "id": "sec-0b56ad70-51b",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Live Sports Arena controls (enabled: true)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:21:11.336Z"
+    },
+    {
+      "id": "sec-367663de-8f3",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Live Sports Arena controls (enabled: true)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:21:06.198Z"
+    },
+    {
+      "id": "sec-fb9d361a-898",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Live Sports Arena controls (enabled: true)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:19:13.899Z"
+    },
+    {
+      "id": "sec-3a2b85b4-3c7",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Live Sports Arena controls (enabled: true)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:19:12.620Z"
+    },
+    {
+      "id": "sec-59f9766b-05e",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Live Sports Arena controls (enabled: true)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:19:09.865Z"
+    },
+    {
+      "id": "sec-dd5bf091-3df",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Gems controls (enabled: true, outcome: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T03:02:28.016Z"
+    },
+    {
+      "id": "sec-62b591c5-d5a",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Super Ace controls (enabled: true, win%: 42, scatter%: 10, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:28:05.693Z"
+    },
+    {
+      "id": "sec-35e775ca-323",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Super Ace controls (enabled: true, win%: 42, scatter%: 10, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:28:04.492Z"
+    },
+    {
+      "id": "sec-c2a0330d-63c",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Super Ace controls (enabled: true, win%: 42, scatter%: 10, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:28:01.390Z"
+    },
+    {
+      "id": "sec-f17868e4-21b",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Money Coming controls (enabled: true, win%: 40, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:27:58.546Z"
+    },
+    {
+      "id": "sec-2555542b-001",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:27:55.641Z"
+    },
+    {
+      "id": "sec-d2438d39-412",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Money Coming controls (enabled: true, win%: 40, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:27:39.757Z"
+    },
+    {
+      "id": "sec-7702f1b4-21d",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Money Coming controls (enabled: true, win%: 40, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T02:27:39.048Z"
+    },
+    {
+      "id": "sec-0abc4877-de2",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Money Coming controls (enabled: true, win%: 40, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:53:39.003Z"
+    },
+    {
+      "id": "sec-e76ef722-5ed",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:49:36.480Z"
+    },
+    {
+      "id": "sec-9db9c768-bca",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: big_win)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:49:31.672Z"
+    },
+    {
+      "id": "sec-02462dc7-ccd",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: loss)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:35:42.913Z"
+    },
+    {
+      "id": "sec-bf0e068b-4b9",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: nudge)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:35:41.381Z"
+    },
+    {
+      "id": "sec-c0d0e468-1a7",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: win)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:35:39.505Z"
+    },
+    {
+      "id": "sec-c01663a8-053",
+      "event": "GAME_SETTINGS",
+      "detail": "Updated Fortune Garuda 500 controls (enabled: true, win%: 38, next: win)",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:35:38.485Z"
+    },
+    {
+      "id": "sec-bffe0c73-e09",
+      "event": "FAILED_LOGIN",
+      "detail": "Incorrect password attempt (1/5) for earningplatformservice@gmail.com",
+      "actor": "earningplatformservice@gmail.com",
+      "ip": "103.151.46.136",
+      "createdAt": "2026-12-23T01:34:40.615Z"
+    }
+  ],
+  "gameControls": {
+    "aviator_x": {
+      "enabled": true,
+      "minBet": 10,
+      "maxBet": 25000,
+      "flightMode": "auto",
+      "flightSpeed": 1,
+      "waitingSeconds": 6,
+      "maxMultiplier": 100,
+      "nextCrashTarget": null
+    },
+    "rocket": {
+      "enabled": true,
+      "minBet": 10,
+      "maxBet": 25000,
+      "flightMode": "auto",
+      "flightSpeed": 1,
+      "waitingSeconds": 6,
+      "maxMultiplier": 100,
+      "nextCrashTarget": null
+    },
+    "garuda": {
+      "enabled": true,
+      "minBet": 0.05,
+      "maxBet": 15000,
+      "winChancePercent": 38,
+      "nudgeChancePercent": 18,
+      "maxMultiplier": 500,
+      "forceNextOutcome": "loss"
+    },
+    "money_coming": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 10000,
+      "winChancePercent": 40,
+      "specialChancePercent": 28,
+      "maxMultiplier": 500,
+      "forceNextOutcome": "loss"
+    },
+    "super_ace": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "winChancePercent": 42,
+      "scatterChancePercent": 10,
+      "goldenCardPercent": 22,
+      "maxMultiplier": 1000,
+      "buyBonusEnabled": true,
+      "buyBonusPriceMultiplier": 50,
+      "forceNextOutcome": "loss"
+    },
+    "roulette": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "maxTotalBet": 50000,
+      "forceNextOutcome": "auto",
+      "forceNextNumber": null
+    },
+    "up_down": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "maxTotalBet": 50000,
+      "forceNextOutcome": "auto",
+      "forceNextSum": null
+    },
+    "chicken_road": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "maxMultiplier": 1000,
+      "houseEdgePercent": 6,
+      "forceNextOutcome": "auto",
+      "forceCrashStep": null
+    },
+    "fortune_gems": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "winChancePercent": 40,
+      "highMultChancePercent": 16,
+      "maxMultiplier": 375,
+      "forceNextOutcome": "loss"
+    },
+    "live_sports": {
+      "enabled": true,
+      "minBet": 5,
+      "maxBet": 15000,
+      "matchDurationSec": 45,
+      "sports": {
+        "cricket": {
+          "enabled": true,
+          "teamA": "Pakistan XI",
+          "teamB": "India XI",
+          "oddsA": 1.92,
+          "oddsDraw": 6.5,
+          "oddsB": 1.96,
+          "allowDraw": true,
+          "forceWinner": "auto",
+          "videoUrl": "https://www.youtube.com/live/VFynLqbz8Jg?si=R3TKr1BhpSLh4MpO"
+        },
+        "basketball": {
+          "enabled": true,
+          "teamA": "Lahore Thunder",
+          "teamB": "Karachi Falcons",
+          "oddsA": 1.88,
+          "oddsDraw": 8,
+          "oddsB": 1.98,
+          "allowDraw": false,
+          "forceWinner": "auto",
+          "videoUrl": ""
+        },
+        "snooker": {
+          "enabled": true,
+          "teamA": "M. Khan",
+          "teamB": "J. Wilson",
+          "oddsA": 1.9,
+          "oddsDraw": 5,
+          "oddsB": 1.94,
+          "allowDraw": false,
+          "forceWinner": "auto",
+          "videoUrl": ""
+        },
+        "wrestling": {
+          "enabled": true,
+          "teamA": "Titan King",
+          "teamB": "Viper Blaze",
+          "oddsA": 1.85,
+          "oddsDraw": 6,
+          "oddsB": 2.02,
+          "allowDraw": false,
+          "forceWinner": "auto",
+          "videoUrl": ""
+        },
+        "foosball": {
+          "enabled": true,
+          "teamA": "Red Strikers",
+          "teamB": "Blue United",
+          "oddsA": 1.9,
+          "oddsDraw": 4.5,
+          "oddsB": 1.95,
+          "allowDraw": true,
+          "forceWinner": "auto",
+          "videoUrl": ""
+        }
+      }
+    }
+  },
+  "miniGameStats": {
+    "aviator_x": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "rocket": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "garuda": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "money_coming": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "super_ace": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "roulette": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "up_down": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "chicken_road": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "fortune_gems": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    },
+    "live_sports": {
+      "rounds": 0,
+      "totalBets": 0,
+      "totalPayouts": 0
+    }
+  },
+  "miniGameRounds": [],
+  "extraCrashHistory": {
+    "aviator_x": [
+      {
+        "id": "aviator_x-1797996714832-4c1e06",
+        "roundNumber": 2414,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:32:01.432Z"
+      },
+      {
+        "id": "aviator_x-1797996704817-f19f8b",
+        "roundNumber": 2413,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:51.385Z"
+      },
+      {
+        "id": "aviator_x-1797996686966-4076dd",
+        "roundNumber": 2412,
+        "crashPoint": 2.31,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:41.386Z"
+      },
+      {
+        "id": "aviator_x-1797996674978-907507",
+        "roundNumber": 2411,
+        "crashPoint": 1.27,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:23.517Z"
+      },
+      {
+        "id": "aviator_x-1797996664378-739ff2",
+        "roundNumber": 2410,
+        "crashPoint": 1.11,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:11.578Z"
+      },
+      {
+        "id": "aviator_x-1797996638547-61088f",
+        "roundNumber": 2409,
+        "crashPoint": 5.49,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:00.947Z"
+      },
+      {
+        "id": "aviator_x-1797996628540-f4e901",
+        "roundNumber": 2408,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:35.134Z"
+      },
+      {
+        "id": "aviator_x-1797996614970-26c16d",
+        "roundNumber": 2407,
+        "crashPoint": 1.48,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:25.115Z"
+      },
+      {
+        "id": "aviator_x-1797996595540-5a865d",
+        "roundNumber": 2406,
+        "crashPoint": 2.75,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:11.568Z"
+      },
+      {
+        "id": "aviator_x-1797996562557-b34298",
+        "roundNumber": 2405,
+        "crashPoint": 12.28,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:52.138Z"
+      },
+      {
+        "id": "aviator_x-1797996550943-9603de",
+        "roundNumber": 2404,
+        "crashPoint": 1.22,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:19.119Z"
+      },
+      {
+        "id": "aviator_x-1797996524520-10d2fe",
+        "roundNumber": 2403,
+        "crashPoint": 5.86,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:07.510Z"
+      },
+      {
+        "id": "aviator_x-1797996512443-7d465f",
+        "roundNumber": 2402,
+        "crashPoint": 1.28,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:41.086Z"
+      },
+      {
+        "id": "aviator_x-1797996489158-4dc082",
+        "roundNumber": 2401,
+        "crashPoint": 4.17,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:29.014Z"
+      },
+      {
+        "id": "aviator_x-1797996468245-4e3296",
+        "roundNumber": 2400,
+        "crashPoint": 3.21,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:05.720Z"
+      },
+      {
+        "id": "aviator_x-1797996447888-6e4840",
+        "roundNumber": 2399,
+        "crashPoint": 3.02,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:44.800Z"
+      },
+      {
+        "id": "aviator_x-1797996432967-26ea88",
+        "roundNumber": 2398,
+        "crashPoint": 1.71,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:24.473Z"
+      },
+      {
+        "id": "aviator_x-1797996409645",
+        "roundNumber": 2397,
+        "crashPoint": 4.16,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:09.530Z"
+      },
+      {
+        "id": "aviator_x-1797996377171-0760ec",
+        "roundNumber": 2396,
+        "crashPoint": 5.84,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:40.164Z"
+      },
+      {
+        "id": "aviator_x-1797996361245-83e41a",
+        "roundNumber": 2395,
+        "crashPoint": 1.89,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:13.737Z"
+      },
+      {
+        "id": "aviator_x-1797996350462-3b4ff2",
+        "roundNumber": 2394,
+        "crashPoint": 1.13,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:57.799Z"
+      },
+      {
+        "id": "aviator_x-1797996337790-4dee06",
+        "roundNumber": 2393,
+        "crashPoint": 1.35,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:47.021Z"
+      },
+      {
+        "id": "aviator_x-1797996323029-1d6c84",
+        "roundNumber": 2392,
+        "crashPoint": 1.68,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:34.354Z"
+      },
+      {
+        "id": "aviator_x-1797996312625-aff70f",
+        "roundNumber": 2391,
+        "crashPoint": 1.09,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:19.590Z"
+      },
+      {
+        "id": "aviator_x-1797996295848-00a921",
+        "roundNumber": 2390,
+        "crashPoint": 2.07,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:09.219Z"
+      },
+      {
+        "id": "aviator_x-1797996281512-0d9550",
+        "roundNumber": 2389,
+        "crashPoint": 1.6,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:52.406Z"
+      },
+      {
+        "id": "aviator_x-1797996268576-f0f8df",
+        "roundNumber": 2388,
+        "crashPoint": 1.39,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:38.079Z"
+      },
+      {
+        "id": "aviator_x-1797996258556-0eda8b",
+        "roundNumber": 2387,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:25.134Z"
+      },
+      {
+        "id": "aviator_x-1797996242300-f2eebe",
+        "roundNumber": 2386,
+        "crashPoint": 1.96,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:15.154Z"
+      },
+      {
+        "id": "aviator_x-1797996224116-6b06c4",
+        "roundNumber": 2385,
+        "crashPoint": 2.41,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:58.892Z"
+      },
+      {
+        "id": "aviator_x-1797996201897-a3d65c",
+        "roundNumber": 2384,
+        "crashPoint": 3.69,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:40.673Z"
+      },
+      {
+        "id": "aviator_x-1797996189212-86d390",
+        "roundNumber": 2383,
+        "crashPoint": 1.36,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:18.458Z"
+      },
+      {
+        "id": "aviator_x-1797996178978-ae9ea0",
+        "roundNumber": 2382,
+        "crashPoint": 1.07,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:05.764Z"
+      },
+      {
+        "id": "aviator_x-1797996168956-303eda",
+        "roundNumber": 2381,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:55.542Z"
+      },
+      {
+        "id": "aviator_x-1797996157374-037338",
+        "roundNumber": 2380,
+        "crashPoint": 1.22,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:45.517Z"
+      },
+      {
+        "id": "aviator_x-1797996147342-cddce9",
+        "roundNumber": 2379,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:33.931Z"
+      },
+      {
+        "id": "aviator_x-1797996134658-93d40e",
+        "roundNumber": 2378,
+        "crashPoint": 1.36,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:23.897Z"
+      },
+      {
+        "id": "aviator_x-1797996117346-587204",
+        "roundNumber": 2377,
+        "crashPoint": 2.19,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:11.257Z"
+      },
+      {
+        "id": "aviator_x-1797996103823-61f4cd",
+        "roundNumber": 2376,
+        "crashPoint": 1.48,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:21:53.942Z"
+      },
+      {
+        "id": "aviator_x-1797996089168",
+        "roundNumber": 2375,
+        "crashPoint": 1.65,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:21:40.411Z"
+      }
+    ],
+    "rocket": [
+      {
+        "id": "rocket-1797996701284-4dc07f",
+        "roundNumber": 3406,
+        "crashPoint": 1.01,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:47.390Z"
+      },
+      {
+        "id": "rocket-1797996684024-9b6a56",
+        "roundNumber": 3405,
+        "crashPoint": 2.31,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:37.855Z"
+      },
+      {
+        "id": "rocket-1797996669952-09fe03",
+        "roundNumber": 3404,
+        "crashPoint": 1.61,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:20.583Z"
+      },
+      {
+        "id": "rocket-1797996658421-1abc2e",
+        "roundNumber": 3403,
+        "crashPoint": 1.23,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:31:06.508Z"
+      },
+      {
+        "id": "rocket-1797996639159-cc760c",
+        "roundNumber": 3402,
+        "crashPoint": 2.91,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:55.013Z"
+      },
+      {
+        "id": "rocket-1797996613393-f5e012",
+        "roundNumber": 3401,
+        "crashPoint": 6.26,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:35.753Z"
+      },
+      {
+        "id": "rocket-1797996603437-4d1e13",
+        "roundNumber": 3400,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:09.954Z"
+      },
+      {
+        "id": "rocket-1797996588304-78f438",
+        "roundNumber": 3399,
+        "crashPoint": 1.82,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:30:00.028Z"
+      },
+      {
+        "id": "rocket-1797996575634-054022",
+        "roundNumber": 3398,
+        "crashPoint": 1.39,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:44.871Z"
+      },
+      {
+        "id": "rocket-1797996560535-2fc5fc",
+        "roundNumber": 3397,
+        "crashPoint": 1.81,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:32.184Z"
+      },
+      {
+        "id": "rocket-1797996545895-6ea9ce",
+        "roundNumber": 3396,
+        "crashPoint": 1.72,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:17.093Z"
+      },
+      {
+        "id": "rocket-1797996525983-bffbae",
+        "roundNumber": 3395,
+        "crashPoint": 3.14,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:29:02.460Z"
+      },
+      {
+        "id": "rocket-1797996512444-97b17f",
+        "roundNumber": 3394,
+        "crashPoint": 1.53,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:42.555Z"
+      },
+      {
+        "id": "rocket-1797996502173-e24196",
+        "roundNumber": 3393,
+        "crashPoint": 1.08,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:29.015Z"
+      },
+      {
+        "id": "rocket-1797996482070-ce5c61",
+        "roundNumber": 3392,
+        "crashPoint": 3.19,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:28:18.723Z"
+      },
+      {
+        "id": "rocket-1797996457049-200146",
+        "roundNumber": 3391,
+        "crashPoint": 5.71,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:58.633Z"
+      },
+      {
+        "id": "rocket-1797996438791-0bfbf4",
+        "roundNumber": 3390,
+        "crashPoint": 2.58,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:33.601Z"
+      },
+      {
+        "id": "rocket-1797996419788-7d7619",
+        "roundNumber": 3389,
+        "crashPoint": 2.82,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:27:15.351Z"
+      },
+      {
+        "id": "rocket-1797996409645",
+        "roundNumber": 3388,
+        "crashPoint": 1.07,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:56.364Z"
+      },
+      {
+        "id": "rocket-1797996392569-eb467e",
+        "roundNumber": 3387,
+        "crashPoint": 1.21,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:40.519Z"
+      },
+      {
+        "id": "rocket-1797996382608-983e31",
+        "roundNumber": 3386,
+        "crashPoint": 1.05,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:29.133Z"
+      },
+      {
+        "id": "rocket-1797996368937-5688b4",
+        "roundNumber": 3385,
+        "crashPoint": 1.55,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:19.179Z"
+      },
+      {
+        "id": "rocket-1797996356685-231ed2",
+        "roundNumber": 3384,
+        "crashPoint": 1.33,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:26:05.498Z"
+      },
+      {
+        "id": "rocket-1797996334809-b19feb",
+        "roundNumber": 3383,
+        "crashPoint": 3.94,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:53.244Z"
+      },
+      {
+        "id": "rocket-1797996308508-d2c3f3",
+        "roundNumber": 3382,
+        "crashPoint": 6.61,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:31.369Z"
+      },
+      {
+        "id": "rocket-1797996294426-a748dd",
+        "roundNumber": 3381,
+        "crashPoint": 1.62,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:25:05.077Z"
+      },
+      {
+        "id": "rocket-1797996277272-f68e3a",
+        "roundNumber": 3380,
+        "crashPoint": 2.29,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:50.987Z"
+      },
+      {
+        "id": "rocket-1797996262046-b31442",
+        "roundNumber": 3379,
+        "crashPoint": 1.84,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:33.834Z"
+      },
+      {
+        "id": "rocket-1797996251144-3c85a8",
+        "roundNumber": 3378,
+        "crashPoint": 1.15,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:18.608Z"
+      },
+      {
+        "id": "rocket-1797996238131-1aefdc",
+        "roundNumber": 3377,
+        "crashPoint": 1.44,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:24:07.721Z"
+      },
+      {
+        "id": "rocket-1797996228112-409b00",
+        "roundNumber": 3376,
+        "crashPoint": 1.06,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:54.723Z"
+      },
+      {
+        "id": "rocket-1797996211865-6d075c",
+        "roundNumber": 3375,
+        "crashPoint": 2.06,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:44.669Z"
+      },
+      {
+        "id": "rocket-1797996200828-440f52",
+        "roundNumber": 3374,
+        "crashPoint": 1.17,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:28.422Z"
+      },
+      {
+        "id": "rocket-1797996186375-9d5e7f",
+        "roundNumber": 3373,
+        "crashPoint": 1.69,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:17.395Z"
+      },
+      {
+        "id": "rocket-1797996175440-17d6fb",
+        "roundNumber": 3372,
+        "crashPoint": 1.16,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:23:02.972Z"
+      },
+      {
+        "id": "rocket-1797996141531-de5d20",
+        "roundNumber": 3371,
+        "crashPoint": 16.69,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:52.037Z"
+      },
+      {
+        "id": "rocket-1797996125125-babae8",
+        "roundNumber": 3370,
+        "crashPoint": 2.1,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:18.099Z"
+      },
+      {
+        "id": "rocket-1797996089168",
+        "roundNumber": 3369,
+        "crashPoint": 21.23,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:22:01.711Z"
+      },
+      {
+        "id": "rocket-1797996064899-4f20f1",
+        "roundNumber": 3368,
+        "crashPoint": 1.83,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:21:16.675Z"
+      },
+      {
+        "id": "rocket-1797996037994-e9fcfa",
+        "roundNumber": 3367,
+        "crashPoint": 7.15,
+        "controlSource": "auto",
+        "totalBets": 0,
+        "totalPayouts": 0,
+        "betCount": 0,
+        "endedAt": "2026-12-23T03:21:01.455Z"
+      }
+    ]
+  },
+  "extraCrashRoundNumbers": {
+    "aviator_x": 2415,
+    "rocket": 3407
+  },
+  "supportMessages": [],
+  "superAceSessions": {
+    "admin-root": {
+      "remaining": 0,
+      "bet": 100,
+      "totalWin": 0
+    }
+  },
+  "rouletteHistory": [
+    {
+      "number": 9,
+      "color": "red",
+      "luckyMult": 150,
+      "createdAt": "2026-12-23T02:28:01.770Z"
+    },
+    {
+      "number": 21,
+      "color": "red",
+      "createdAt": "2026-12-23T02:28:36.770Z"
+    },
+    {
+      "number": 8,
+      "color": "black",
+      "createdAt": "2026-12-23T02:29:11.770Z"
+    },
+    {
+      "number": 7,
+      "color": "red",
+      "createdAt": "2026-12-23T02:29:46.770Z"
+    },
+    {
+      "number": 9,
+      "color": "red",
+      "createdAt": "2026-12-23T02:30:21.770Z"
+    },
+    {
+      "number": 33,
+      "color": "black",
+      "createdAt": "2026-12-23T02:30:56.770Z"
+    },
+    {
+      "number": 14,
+      "color": "red",
+      "createdAt": "2026-12-23T02:31:31.770Z"
+    },
+    {
+      "number": 21,
+      "color": "red",
+      "createdAt": "2026-12-23T02:32:06.770Z"
+    },
+    {
+      "number": 29,
+      "color": "black",
+      "createdAt": "2026-12-23T02:32:41.770Z"
+    },
+    {
+      "number": 10,
+      "color": "black",
+      "createdAt": "2026-12-23T02:33:16.770Z"
+    },
+    {
+      "number": 8,
+      "color": "black",
+      "createdAt": "2026-12-23T02:33:51.770Z"
+    }
+  ],
+  "upDownHistory": [
+    {
+      "die1": 2,
+      "die2": 2,
+      "sum": 4,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:30:14.221Z"
+    },
+    {
+      "die1": 5,
+      "die2": 6,
+      "sum": 11,
+      "zone": "up",
+      "createdAt": "2026-12-23T02:30:39.221Z"
+    },
+    {
+      "die1": 4,
+      "die2": 2,
+      "sum": 6,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:31:04.221Z"
+    },
+    {
+      "die1": 3,
+      "die2": 6,
+      "sum": 9,
+      "zone": "up",
+      "createdAt": "2026-12-23T02:31:29.221Z"
+    },
+    {
+      "die1": 2,
+      "die2": 2,
+      "sum": 4,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:31:54.221Z"
+    },
+    {
+      "die1": 5,
+      "die2": 2,
+      "sum": 7,
+      "zone": "seven",
+      "createdAt": "2026-12-23T02:32:19.221Z"
+    },
+    {
+      "die1": 6,
+      "die2": 5,
+      "sum": 11,
+      "zone": "up",
+      "createdAt": "2026-12-23T02:32:44.221Z"
+    },
+    {
+      "die1": 1,
+      "die2": 3,
+      "sum": 4,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:33:09.221Z"
+    },
+    {
+      "die1": 5,
+      "die2": 4,
+      "sum": 9,
+      "zone": "up",
+      "createdAt": "2026-12-23T02:33:34.221Z"
+    },
+    {
+      "die1": 2,
+      "die2": 2,
+      "sum": 4,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:33:59.221Z"
+    },
+    {
+      "die1": 3,
+      "die2": 2,
+      "sum": 5,
+      "zone": "down",
+      "createdAt": "2026-12-23T02:34:24.221Z"
+    },
+    {
+      "die1": 6,
+      "die2": 2,
+      "sum": 8,
+      "zone": "up",
+      "createdAt": "2026-12-23T02:34:49.221Z"
+    }
+  ],
+  "chickenRoadSessions": {},
+  "chickenRoadHistory": [],
+  "liveSportsHistory": {
+    "cricket": [
+      {
+        "sportId": "cricket",
+        "matchNumber": 136,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 143,
+        "scoreB": 126,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:31:59.827Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 135,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 131,
+        "scoreB": 132,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:31:06.797Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 134,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 143,
+        "scoreB": 136,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:30:13.765Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 133,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 132,
+        "scoreB": 143,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:29:20.738Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 132,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 146,
+        "scoreB": 128,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:28:27.713Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 131,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 131,
+        "scoreB": 134,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:27:34.671Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 130,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 142,
+        "scoreB": 121,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:26:40.519Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 129,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 130,
+        "scoreB": 142,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:25:47.490Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 128,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 138,
+        "scoreB": 131,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:24:54.460Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 127,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 133,
+        "scoreB": 141,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:24:01.435Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 126,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 146,
+        "scoreB": 139,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:23:08.402Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 125,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 131,
+        "scoreB": 144,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:22:15.380Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 124,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 142,
+        "scoreB": 128,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:20:35.527Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 123,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 148,
+        "scoreB": 130,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:19:17.064Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 122,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 136,
+        "scoreB": 124,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:18:24.007Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 121,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 146,
+        "scoreB": 130,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:17:30.982Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 120,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 130,
+        "scoreB": 141,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:16:37.937Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 119,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 126,
+        "scoreB": 143,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:15:44.906Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 118,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 134,
+        "scoreB": 133,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:14:17.977Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 117,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 132,
+        "scoreB": 126,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:13:24.947Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 116,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 137,
+        "scoreB": 141,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:12:31.916Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 115,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 139,
+        "scoreB": 135,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:11:38.890Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 114,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 136,
+        "scoreB": 149,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:10:00.145Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 113,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 140,
+        "scoreB": 133,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:09:07.115Z"
+      },
+      {
+        "sportId": "cricket",
+        "matchNumber": 112,
+        "teamA": "Pakistan XI",
+        "teamB": "India XI",
+        "scoreA": 135,
+        "scoreB": 125,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:08:14.087Z"
+      }
+    ],
+    "basketball": [
+      {
+        "sportId": "basketball",
+        "matchNumber": 236,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 84,
+        "scoreB": 94,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:31:59.828Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 235,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 88,
+        "scoreB": 90,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:31:06.798Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 234,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 87,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:30:13.765Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 233,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:29:20.739Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 232,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 85,
+        "scoreB": 96,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:28:27.714Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 231,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 90,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:27:34.671Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 230,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 85,
+        "scoreB": 89,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:26:40.520Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 229,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:25:47.490Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 228,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 91,
+        "scoreB": 90,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:24:54.460Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 227,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 89,
+        "scoreB": 92,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:24:01.435Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 226,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:23:08.402Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 225,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 82,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:22:15.380Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 224,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 94,
+        "scoreB": 87,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:20:35.528Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 223,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 96,
+        "scoreB": 86,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:19:17.064Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 222,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 86,
+        "scoreB": 92,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:18:24.007Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 221,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 89,
+        "scoreB": 86,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:17:30.982Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 220,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 88,
+        "scoreB": 90,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:16:37.938Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 219,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:15:44.907Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 218,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 82,
+        "scoreB": 94,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:14:17.978Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 217,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 88,
+        "scoreB": 85,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:13:24.948Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 216,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 92,
+        "scoreB": 89,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:12:31.916Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 215,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 90,
+        "scoreB": 91,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:11:38.890Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 214,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 89,
+        "scoreB": 90,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:10:00.146Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 213,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 91,
+        "scoreB": 86,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:09:07.115Z"
+      },
+      {
+        "sportId": "basketball",
+        "matchNumber": 212,
+        "teamA": "Lahore Thunder",
+        "teamB": "Karachi Falcons",
+        "scoreA": 89,
+        "scoreB": 86,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:08:14.087Z"
+      }
+    ],
+    "snooker": [
+      {
+        "sportId": "snooker",
+        "matchNumber": 336,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 63,
+        "scoreB": 40,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:31:59.828Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 335,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 59,
+        "scoreB": 35,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:31:06.798Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 334,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 51,
+        "scoreB": 47,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:30:13.765Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 333,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 69,
+        "scoreB": 39,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:29:20.739Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 332,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 42,
+        "scoreB": 53,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:28:27.714Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 331,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 36,
+        "scoreB": 53,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:27:34.671Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 330,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 66,
+        "scoreB": 38,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:26:40.520Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 329,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 47,
+        "scoreB": 62,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:25:47.490Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 328,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 51,
+        "scoreB": 49,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:24:54.460Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 327,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 41,
+        "scoreB": 69,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:24:01.436Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 326,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 46,
+        "scoreB": 56,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:23:08.402Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 325,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 51,
+        "scoreB": 54,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:22:15.380Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 324,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 69,
+        "scoreB": 43,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:20:35.528Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 323,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 49,
+        "scoreB": 62,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:19:17.064Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 322,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 39,
+        "scoreB": 64,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:18:24.007Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 321,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 55,
+        "scoreB": 60,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:17:30.982Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 320,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 57,
+        "scoreB": 52,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:16:37.938Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 319,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 61,
+        "scoreB": 32,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:15:44.907Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 318,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 61,
+        "scoreB": 43,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:14:17.978Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 317,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 53,
+        "scoreB": 54,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:13:24.948Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 316,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 64,
+        "scoreB": 37,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:12:31.916Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 315,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 47,
+        "scoreB": 51,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:11:38.890Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 314,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 52,
+        "scoreB": 53,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:10:00.146Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 313,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 50,
+        "scoreB": 40,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:09:07.115Z"
+      },
+      {
+        "sportId": "snooker",
+        "matchNumber": 312,
+        "teamA": "M. Khan",
+        "teamB": "J. Wilson",
+        "scoreA": 58,
+        "scoreB": 37,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:08:14.087Z"
+      }
+    ],
+    "wrestling": [
+      {
+        "sportId": "wrestling",
+        "matchNumber": 436,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 82,
+        "scoreB": 66,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:31:59.828Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 435,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 84,
+        "scoreB": 72,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:31:06.798Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 434,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 70,
+        "scoreB": 86,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:30:13.766Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 433,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 88,
+        "scoreB": 66,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:29:20.739Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 432,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 96,
+        "scoreB": 54,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:28:27.714Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 431,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 68,
+        "scoreB": 80,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:27:34.671Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 430,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 54,
+        "scoreB": 100,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:26:40.520Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 429,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 90,
+        "scoreB": 62,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:25:47.490Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 428,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 84,
+        "scoreB": 74,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:24:54.460Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 427,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 86,
+        "scoreB": 76,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:24:01.436Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 426,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 76,
+        "scoreB": 82,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:23:08.403Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 425,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 74,
+        "scoreB": 84,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:22:15.380Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 424,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 80,
+        "scoreB": 82,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:20:35.528Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 423,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 68,
+        "scoreB": 88,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:19:17.065Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 422,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 88,
+        "scoreB": 68,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:18:24.008Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 421,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 90,
+        "scoreB": 68,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:17:30.982Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 420,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 78,
+        "scoreB": 62,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:16:37.938Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 419,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 52,
+        "scoreB": 90,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:15:44.907Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 418,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 66,
+        "scoreB": 88,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:14:17.978Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 417,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 104,
+        "scoreB": 62,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:13:24.948Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 416,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 74,
+        "scoreB": 76,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:12:31.916Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 415,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 64,
+        "scoreB": 82,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:11:38.890Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 414,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 72,
+        "scoreB": 98,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:10:00.146Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 413,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 102,
+        "scoreB": 50,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:09:07.115Z"
+      },
+      {
+        "sportId": "wrestling",
+        "matchNumber": 412,
+        "teamA": "Titan King",
+        "teamB": "Viper Blaze",
+        "scoreA": 92,
+        "scoreB": 70,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:08:14.087Z"
+      }
+    ],
+    "foosball": [
+      {
+        "sportId": "foosball",
+        "matchNumber": 536,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 7,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:31:59.828Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 535,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 5,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:31:06.798Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 534,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 7,
+        "scoreB": 3,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:30:13.766Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 533,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 5,
+        "winner": "draw",
+        "endedAt": "2026-12-23T03:29:20.739Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 532,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 3,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:28:27.714Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 531,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 7,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:27:34.672Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 530,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 7,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:26:40.520Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 529,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 8,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:25:47.490Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 528,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 6,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:24:54.460Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 527,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 5,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:24:01.436Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 526,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 5,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:23:08.403Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 525,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 6,
+        "winner": "draw",
+        "endedAt": "2026-12-23T03:22:15.380Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 524,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 10,
+        "scoreB": 3,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:20:35.528Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 523,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 6,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:19:17.065Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 522,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 6,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:18:24.008Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 521,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 4,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:17:30.982Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 520,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 6,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:16:37.939Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 519,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 5,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:15:44.907Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 518,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 4,
+        "scoreB": 8,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:14:17.978Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 517,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 4,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:13:24.948Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 516,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 10,
+        "scoreB": 3,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:12:31.916Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 515,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 3,
+        "winner": "teamA",
+        "endedAt": "2026-12-23T03:11:38.890Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 514,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 6,
+        "scoreB": 7,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:10:00.146Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 513,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 2,
+        "scoreB": 7,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:09:07.115Z"
+      },
+      {
+        "sportId": "foosball",
+        "matchNumber": 512,
+        "teamA": "Red Strikers",
+        "teamB": "Blue United",
+        "scoreA": 5,
+        "scoreB": 6,
+        "winner": "teamB",
+        "endedAt": "2026-12-23T03:08:14.088Z"
+      }
+    ]
+  }
+}

@@ -17,6 +17,25 @@ export function setStoredToken(token: string | null) {
   }
 }
 
+export class ApiError extends Error {
+  status: number;
+  suggestedMode?: 'login' | 'register';
+  suggestedProvider?: 'phone' | 'email';
+
+  constructor(
+    message: string,
+    status: number,
+    suggestedMode?: 'login' | 'register',
+    suggestedProvider?: 'phone' | 'email'
+  ) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.suggestedMode = suggestedMode;
+    this.suggestedProvider = suggestedProvider;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
@@ -37,7 +56,12 @@ export async function apiRequest<T>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    throw new ApiError(
+      data.error || `Request failed (${res.status})`,
+      res.status,
+      data.suggestedMode,
+      data.suggestedProvider
+    );
   }
   return data as T;
 }

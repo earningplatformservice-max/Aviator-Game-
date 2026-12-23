@@ -2,47 +2,64 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
+  Gamepad2,
+  ImagePlus,
   MessageCircle,
   OctagonX,
   Play,
+  QrCode,
   RefreshCw,
   Send,
   Shield,
+  ShieldCheck,
   Sliders,
   Target,
+  Trash2,
   Users,
   X,
 } from 'lucide-react';
 import { apiRequest, formatPKR } from '../lib/api';
 import { getAvatarSrc } from '../lib/avatars';
+import { readAndCompressImage } from '../lib/imageUpload';
 import {
   AdminOverview,
   FlightControlMode,
   LiveFlightSnapshot,
   PublicUser,
   SupportMessage,
+  TransactionStatus,
+  WalletTransaction,
 } from '../types';
+import { ImageLightbox, ProofThumbnailButton } from './ProofImageModal';
+import { AdminGamesTab } from './AdminGamesTab';
+import { AdminSecurityTab } from './AdminSecurityTab';
 
 interface AdminPanelProps {
   flight: LiveFlightSnapshot;
+  initialSubTab?: AdminSubTab;
   onSettingsChanged: () => void;
   incomingSupportMsg?: SupportMessage | null;
+  incomingTx?: WalletTransaction | null;
 }
 
-type AdminSubTab = 'flight' | 'wallet' | 'users' | 'support' | 'rounds';
+type AdminSubTab = 'flight' | 'wallet' | 'games' | 'users' | 'support' | 'rounds' | 'security';
 
 const QUICK_TARGETS = [1.2, 2.0, 3.5, 5.0, 10.0, 25.0, 50.0, 100.0];
 
 export function AdminPanel({
   flight,
+  initialSubTab = 'wallet',
   onSettingsChanged,
   incomingSupportMsg,
+  incomingTx,
 }: AdminPanelProps) {
-  const [subTab, setSubTab] = useState<AdminSubTab>('wallet');
+  const [subTab, setSubTab] = useState<AdminSubTab>(initialSubTab);
+  const [txFilter, setTxFilter] = useState<'all' | TransactionStatus>('all');
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
 
   // Flight control inputs
   const [targetInput, setTargetInput] = useState('5.00');
@@ -51,8 +68,15 @@ export function AdminPanel({
   const [waitingSecInput, setWaitingSecInput] = useState('6');
   const [jazzCashName, setJazzCashName] = useState('');
   const [jazzCashNumber, setJazzCashNumber] = useState('');
+  const [jazzCashQrDraft, setJazzCashQrDraft] = useState<string | null | undefined>(undefined);
   const [easyPaisaName, setEasyPaisaName] = useState('');
   const [easyPaisaNumber, setEasyPaisaNumber] = useState('');
+  const [easyPaisaQrDraft, setEasyPaisaQrDraft] = useState<string | null | undefined>(undefined);
+  const [bankName, setBankName] = useState('');
+  const [bankAccountName, setBankAccountName] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [bankQrDraft, setBankQrDraft] = useState<string | null | undefined>(undefined);
+  const [savingAccounts, setSavingAccounts] = useState(false);
   const [balanceInputs, setBalanceInputs] = useState<Record<string, string>>({});
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -94,6 +118,12 @@ export function AdminPanel({
       setJazzCashNumber(data.settings.jazzCashNumber || '');
       setEasyPaisaName(data.settings.easyPaisaName || '');
       setEasyPaisaNumber(data.settings.easyPaisaNumber || '');
+      setBankName(data.settings.bankName || '');
+      setBankAccountName(data.settings.bankAccountName || '');
+      setBankAccountNumber(data.settings.bankAccountNumber || '');
+      setJazzCashQrDraft(undefined);
+      setEasyPaisaQrDraft(undefined);
+      setBankQrDraft(undefined);
       if (data.settings.nextCrashTarget) {
         setTargetInput(String(data.settings.nextCrashTarget));
       }
@@ -107,6 +137,19 @@ export function AdminPanel({
   useEffect(() => {
     fetchOverview();
   }, []);
+
+  useEffect(() => {
+    if (!incomingTx) return;
+    setOverview((prev) => {
+      if (!prev) return prev;
+      const idx = prev.transactions.findIndex((t) => t.id === incomingTx.id);
+      const nextTx =
+        idx >= 0
+          ? prev.transactions.map((t, i) => (i === idx ? incomingTx : t))
+          : [incomingTx, ...prev.transactions];
+      return { ...prev, transactions: nextTx };
+    });
+  }, [incomingTx]);
 
   useEffect(() => {
     if (!incomingSupportMsg) return;
@@ -244,6 +287,48 @@ export function AdminPanel({
     }
   };
 
+  const handlePickQr = async (
+    slot: 'jazzCash' | 'easyPaisa' | 'bank',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { dataUrl } = await readAndCompressImage(file, 1000, true);
+      if (slot === 'jazzCash') setJazzCashQrDraft(dataUrl);
+      else if (slot === 'easyPaisa') setEasyPaisaQrDraft(dataUrl);
+      else setBankQrDraft(dataUrl);
+      flash('ok', 'QR code ready — click Save Payment Accounts & QR Codes to publish.');
+    } catch (err) {
+      flash('err', err instanceof Error ? err.message : 'Invalid QR code image.');
+    }
+  };
+
+  const handleSaveAccountsAndQr = async () => {
+    setSavingAccounts(true);
+    try {
+      const patch: Record<string, unknown> = {
+        jazzCashName,
+        jazzCashNumber,
+        easyPaisaName,
+        easyPaisaNumber,
+        bankName,
+        bankAccountName,
+        bankAccountNumber,
+      };
+      if (jazzCashQrDraft !== undefined) patch.jazzCashQrImage = jazzCashQrDraft;
+      if (easyPaisaQrDraft !== undefined) patch.easyPaisaQrImage = easyPaisaQrDraft;
+      if (bankQrDraft !== undefined) patch.bankQrImage = bankQrDraft;
+      await handleUpdateSettings(
+        patch,
+        'Saved — payment accounts and QR codes are live on the Deposit page.'
+      );
+    } finally {
+      setSavingAccounts(false);
+    }
+  };
+
   const handleUpdateSettings = async (patch: Record<string, unknown>, label: string) => {
     try {
       await apiRequest('/api/admin/settings', {
@@ -286,6 +371,25 @@ export function AdminPanel({
       fetchOverview();
     } catch (e) {
       flash('err', e instanceof Error ? e.message : 'Failed to update balance.');
+    }
+  };
+
+  const handleToggleBlockUser = async (u: PublicUser) => {
+    try {
+      const nextBlocked = !u.blocked;
+      await apiRequest(`/api/admin/users/${u.id}/block`, {
+        method: 'POST',
+        body: JSON.stringify({ blocked: nextBlocked }),
+      });
+      flash(
+        'ok',
+        nextBlocked
+          ? `${u.name} blocked and signed out.`
+          : `${u.name} unblocked.`
+      );
+      fetchOverview();
+    } catch (e) {
+      flash('err', e instanceof Error ? e.message : 'Failed to update player status.');
     }
   };
 
@@ -424,6 +528,16 @@ export function AdminPanel({
         </button>
         <button
           type="button"
+          onClick={() => setSubTab('games')}
+          className={`h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            subTab === 'games' ? 'bg-[#E5092F] text-white' : 'text-neutral-400 hover:text-white'
+          }`}
+        >
+          <Gamepad2 className="w-3.5 h-3.5" />
+          Games
+        </button>
+        <button
+          type="button"
           onClick={() => setSubTab('flight')}
           className={`h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             subTab === 'flight' ? 'bg-[#E5092F] text-white' : 'text-neutral-400 hover:text-white'
@@ -461,6 +575,16 @@ export function AdminPanel({
         >
           Round Log
         </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('security')}
+          className={`h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            subTab === 'security' ? 'bg-amber-500 text-black font-bold' : 'text-amber-300 hover:text-amber-200'
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          Security
+        </button>
       </div>
 
       {loading && !overview ? (
@@ -471,165 +595,371 @@ export function AdminPanel({
           {subTab === 'wallet' && overview && (
             <div className="space-y-6">
               {/* Pending & All Requests Table */}
-              <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-5 sm:p-6">
-                <h2 className="font-display text-lg font-semibold text-white mb-4">
-                  Deposit & Withdrawal Requests (JazzCash / EasyPaisa)
-                </h2>
-                {overview.transactions.length === 0 ? (
-                  <p className="text-sm text-neutral-500 py-8 text-center">
-                    No deposit or withdrawal requests received yet.
-                  </p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                      <thead className="text-xs text-neutral-400 border-b border-[#2A2C30]">
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium">Player</th>
-                          <th className="py-2.5 pr-4 font-medium">Type & Method</th>
-                          <th className="py-2.5 pr-4 font-medium">Account Name & Number</th>
-                          <th className="py-2.5 pr-4 font-medium">Amount</th>
-                          <th className="py-2.5 pr-4 font-medium">Status</th>
-                          <th className="py-2.5 text-right font-medium">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#2A2C30]">
-                        {overview.transactions.map((tx) => (
-                          <tr key={tx.id}>
-                            <td className="py-3 pr-4 text-white font-medium whitespace-nowrap">
-                              {tx.userName}
-                            </td>
-                            <td className="py-3 pr-4 whitespace-nowrap">
-                              <div className="capitalize text-white text-xs font-semibold">
-                                {tx.type}
-                              </div>
-                              <div className="text-[11px] text-neutral-400">{tx.method}</div>
-                            </td>
-                            <td className="py-3 pr-4">
-                              <div className="text-xs font-semibold text-white">
-                                {tx.accountName}
-                              </div>
-                              <div className="flex items-center gap-1.5 text-xs font-mono text-[#4ADE80]">
-                                <span>{tx.accountNumber}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => copyNumber(tx.id, tx.accountNumber)}
-                                  className="text-neutral-400 hover:text-white cursor-pointer"
-                                  title="Copy number"
-                                >
-                                  {copiedId === tx.id ? (
-                                    <Check className="w-3 h-3 text-emerald-400" />
-                                  ) : (
-                                    <Copy className="w-3 h-3" />
-                                  )}
-                                </button>
-                              </div>
-                              <div className="text-[11px] text-neutral-500 font-mono">
-                                {tx.reference}
-                              </div>
-                            </td>
-                            <td
-                              className={`py-3 pr-4 font-mono font-bold tabular-nums whitespace-nowrap ${
-                                tx.type === 'deposit' ? 'text-[#4ADE80]' : 'text-rose-400'
-                              }`}
-                            >
-                              {formatPKR(tx.amount)}
-                            </td>
-                            <td
-                              className={`py-3 pr-4 text-xs capitalize font-medium ${
-                                tx.status === 'approved'
-                                  ? 'text-[#4ADE80]'
-                                  : tx.status === 'rejected'
-                                  ? 'text-rose-400'
-                                  : 'text-amber-400'
-                              }`}
-                            >
-                              {tx.status}
-                            </td>
-                            <td className="py-3 text-right whitespace-nowrap">
-                              {tx.status === 'pending' ? (
-                                <div className="inline-flex gap-1.5">
+              <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-5 sm:p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-white">
+                      Deposit &amp; Withdrawal Requests
+                    </h2>
+                    <p className="text-xs text-neutral-400">
+                      Click any screenshot thumbnail to zoom and verify before approving.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-[#111214] border border-[#2A2C30] w-fit">
+                    {(['all', 'pending', 'approved', 'rejected'] as const).map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => setTxFilter(status)}
+                        className={`h-8 px-3 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          txFilter === status
+                            ? 'bg-[#2C2D30] text-white'
+                            : 'text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {status}
+                        {status === 'pending' && pendingTxCount > 0 ? ` (${pendingTxCount})` : ''}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {(() => {
+                  const filteredTx =
+                    txFilter === 'all'
+                      ? overview.transactions
+                      : overview.transactions.filter((t) => t.status === txFilter);
+
+                  if (filteredTx.length === 0) {
+                    return (
+                      <p className="text-sm text-neutral-500 py-8 text-center">
+                        No {txFilter === 'all' ? '' : `${txFilter} `}requests yet.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-neutral-400 border-b border-[#2A2C30]">
+                          <tr>
+                            <th className="py-2.5 pr-4 font-medium">Player</th>
+                            <th className="py-2.5 pr-4 font-medium">Type &amp; Method</th>
+                            <th className="py-2.5 pr-4 font-medium">Account Name &amp; Number</th>
+                            <th className="py-2.5 pr-4 font-medium">Proof</th>
+                            <th className="py-2.5 pr-4 font-medium">Amount</th>
+                            <th className="py-2.5 pr-4 font-medium">Status</th>
+                            <th className="py-2.5 text-right font-medium">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#2A2C30]">
+                          {filteredTx.map((tx) => (
+                            <tr key={tx.id}>
+                              <td className="py-3 pr-4 text-white font-medium whitespace-nowrap">
+                                {tx.userName}
+                              </td>
+                              <td className="py-3 pr-4 whitespace-nowrap">
+                                <div className="capitalize text-white text-xs font-semibold">
+                                  {tx.type}
+                                </div>
+                                <div className="text-[11px] text-neutral-400">{tx.method}</div>
+                              </td>
+                              <td className="py-3 pr-4">
+                                <div className="text-xs font-semibold text-white">
+                                  {tx.accountName}
+                                </div>
+                                <div className="flex items-center gap-1.5 text-xs font-mono text-[#4ADE80]">
+                                  <span>{tx.accountNumber}</span>
                                   <button
                                     type="button"
-                                    onClick={() => handleReviewTx(tx.id, 'approve')}
-                                    className="h-8 px-3 rounded-lg bg-[#28B800] hover:bg-[#24A600] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                    onClick={() => copyNumber(tx.id, tx.accountNumber)}
+                                    className="text-neutral-400 hover:text-white cursor-pointer"
+                                    title="Copy number"
                                   >
-                                    <Check className="w-3.5 h-3.5" />
-                                    Approve
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleReviewTx(tx.id, 'reject')}
-                                    className="h-8 px-3 rounded-lg bg-[#E5092F] hover:bg-[#C8082A] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                    Reject
+                                    {copiedId === tx.id ? (
+                                      <Check className="w-3 h-3 text-emerald-400" />
+                                    ) : (
+                                      <Copy className="w-3 h-3" />
+                                    )}
                                   </button>
                                 </div>
-                              ) : (
-                                <span className="text-xs text-neutral-500">Reviewed</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                                <div className="text-[11px] text-neutral-500 font-mono">
+                                  {tx.reference}
+                                </div>
+                              </td>
+                              <td className="py-3 pr-4">
+                                {tx.hasProof ? (
+                                  <ProofThumbnailButton
+                                    txId={tx.id}
+                                    label={`${tx.userName} · ${tx.method} · ${formatPKR(tx.amount)}`}
+                                    onOpen={(src, title) => setLightbox({ src, title })}
+                                  />
+                                ) : (
+                                  <span className="text-[11px] text-neutral-500">None</span>
+                                )}
+                              </td>
+                              <td
+                                className={`py-3 pr-4 font-mono font-bold tabular-nums whitespace-nowrap ${
+                                  tx.type === 'deposit' ? 'text-[#4ADE80]' : 'text-rose-400'
+                                }`}
+                              >
+                                {formatPKR(tx.amount)}
+                              </td>
+                              <td
+                                className={`py-3 pr-4 text-xs capitalize font-medium ${
+                                  tx.status === 'approved'
+                                    ? 'text-[#4ADE80]'
+                                    : tx.status === 'rejected'
+                                    ? 'text-rose-400'
+                                    : 'text-amber-400'
+                                }`}
+                              >
+                                {tx.status}
+                              </td>
+                              <td className="py-3 text-right whitespace-nowrap">
+                                {tx.status === 'pending' ? (
+                                  <div className="inline-flex gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleReviewTx(tx.id, 'approve')}
+                                      className="h-8 px-3 rounded-lg bg-[#28B800] hover:bg-[#24A600] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Check className="w-3.5 h-3.5" />
+                                      Accept
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleReviewTx(tx.id, 'reject')}
+                                      className="h-8 px-3 rounded-lg bg-[#E5092F] hover:bg-[#C8082A] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                      Reject
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-neutral-500">Reviewed</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
               </div>
 
-              {/* Admin JazzCash & EasyPaisa Receiving Accounts */}
+              {/* Admin JazzCash, EasyPaisa & Bank QR Receiving Accounts */}
               <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-5 sm:p-6 space-y-4">
-                <h2 className="font-display text-lg font-semibold text-white">
-                  Your Receiving Accounts (Shown on Deposit Screen)
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-white">
+                    Receiving Accounts &amp; QR Codes (Shown on Deposit Page)
+                  </h2>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Add your numbers, names, and QR code pictures for players to scan and pay.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* JazzCash */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
-                    <div className="text-xs font-bold text-rose-400">JazzCash Account</div>
+                    <div className="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      JazzCash Account &amp; QR
+                    </div>
                     <input
                       type="text"
                       value={jazzCashName}
                       onChange={(e) => setJazzCashName(e.target.value)}
-                      placeholder="Enter your JazzCash name"
+                      placeholder="JazzCash account name"
                       className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-rose-400"
                     />
                     <input
                       type="text"
                       value={jazzCashNumber}
                       onChange={(e) => setJazzCashNumber(e.target.value)}
-                      placeholder="Enter your JazzCash number"
+                      placeholder="03001234567"
                       className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-rose-400"
                     />
+                    {(() => {
+                      const previewUrl =
+                        jazzCashQrDraft === null
+                          ? ''
+                          : jazzCashQrDraft || overview.settings.jazzCashQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'JazzCash QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="JazzCash QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setJazzCashQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-rose-400 bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload JazzCash QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('jazzCash', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
                   </div>
+
+                  {/* EasyPaisa */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
-                    <div className="text-xs font-bold text-[#4ADE80]">EasyPaisa Account</div>
+                    <div className="text-xs font-bold text-[#4ADE80] flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      EasyPaisa Account &amp; QR
+                    </div>
                     <input
                       type="text"
                       value={easyPaisaName}
                       onChange={(e) => setEasyPaisaName(e.target.value)}
-                      placeholder="Enter your EasyPaisa name"
+                      placeholder="EasyPaisa account name"
                       className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#28B800]"
                     />
                     <input
                       type="text"
                       value={easyPaisaNumber}
                       onChange={(e) => setEasyPaisaNumber(e.target.value)}
-                      placeholder="Enter your EasyPaisa number"
+                      placeholder="03451234567"
                       className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#28B800]"
                     />
+                    {(() => {
+                      const previewUrl =
+                        easyPaisaQrDraft === null
+                          ? ''
+                          : easyPaisaQrDraft || overview.settings.easyPaisaQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'EasyPaisa QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="EasyPaisa QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEasyPaisaQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-[#4ADE80] bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload EasyPaisa QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('easyPaisa', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Bank / Universal QR */}
+                  <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
+                    <div className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      Bank / Universal QR
+                    </div>
+                    <input
+                      type="text"
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      placeholder="Bank name (e.g. Meezan / HBL)"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
+                    />
+                    <input
+                      type="text"
+                      value={bankAccountName}
+                      onChange={(e) => setBankAccountName(e.target.value)}
+                      placeholder="Account title"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
+                    />
+                    <input
+                      type="text"
+                      value={bankAccountNumber}
+                      onChange={(e) => setBankAccountNumber(e.target.value)}
+                      placeholder="Account / IBAN number"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
+                    />
+                    {(() => {
+                      const previewUrl =
+                        bankQrDraft === null
+                          ? ''
+                          : bankQrDraft || overview.settings.bankQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'Bank / Universal QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="Bank QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setBankQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-sky-400 bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload Bank QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('bank', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
+
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() =>
-                      handleUpdateSettings(
-                        { jazzCashName, jazzCashNumber, easyPaisaName, easyPaisaNumber },
-                        'Saved — your exact numbers are now shown to all players.'
-                      )
-                    }
-                    className="h-10 px-5 rounded-lg bg-[#28B800] hover:bg-[#24A600] text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                    disabled={savingAccounts}
+                    onClick={handleSaveAccountsAndQr}
+                    className="h-10 px-5 rounded-lg bg-[#28B800] hover:bg-[#24A600] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    Save Payment Accounts
+                    {savingAccounts ? 'Saving...' : 'Save Payment Accounts & QR Codes'}
                   </button>
                   <button
                     type="button"
@@ -638,36 +968,32 @@ export function AdminPanel({
                       setJazzCashNumber('');
                       setEasyPaisaName('');
                       setEasyPaisaNumber('');
+                      setBankName('');
+                      setBankAccountName('');
+                      setBankAccountNumber('');
+                      setJazzCashQrDraft(null);
+                      setEasyPaisaQrDraft(null);
+                      setBankQrDraft(null);
                       handleUpdateSettings(
-                        { jazzCashName: '', jazzCashNumber: '', easyPaisaName: '', easyPaisaNumber: '' },
-                        'Payment numbers cleared.'
+                        {
+                          jazzCashName: '',
+                          jazzCashNumber: '',
+                          easyPaisaName: '',
+                          easyPaisaNumber: '',
+                          bankName: '',
+                          bankAccountName: '',
+                          bankAccountNumber: '',
+                          jazzCashQrImage: null,
+                          easyPaisaQrImage: null,
+                          bankQrImage: null,
+                        },
+                        'All payment numbers and QR codes cleared.'
                       );
                     }}
                     className="h-10 px-4 rounded-lg border border-[#2A2C30] text-neutral-300 hover:text-white text-xs font-medium cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Clear All
                   </button>
-                </div>
-
-                {/* Live Public Visibility Preview */}
-                <div className="pt-3 border-t border-[#2A2C30] text-xs text-neutral-400 flex flex-wrap gap-x-4 gap-y-1">
-                  <span>
-                    Live JazzCash:{' '}
-                    <span className="font-mono text-white">
-                      {overview.settings.jazzCashNumber
-                        ? `${overview.settings.jazzCashName ? `${overview.settings.jazzCashName} · ` : ''}${overview.settings.jazzCashNumber}`
-                        : 'Not set'}
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="text-neutral-600">·</span>
-                  <span>
-                    Live EasyPaisa:{' '}
-                    <span className="font-mono text-white">
-                      {overview.settings.easyPaisaNumber
-                        ? `${overview.settings.easyPaisaName ? `${overview.settings.easyPaisaName} · ` : ''}${overview.settings.easyPaisaNumber}`
-                        : 'Not set'}
-                    </span>
-                  </span>
                 </div>
               </div>
 
@@ -1013,6 +1339,19 @@ export function AdminPanel({
                           >
                             −Sub
                           </button>
+                          {u.role !== 'admin' && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleBlockUser(u)}
+                              className={`h-8 px-2.5 rounded text-xs font-semibold cursor-pointer ${
+                                u.blocked
+                                  ? 'bg-[#28B800]/20 hover:bg-[#28B800]/35 text-lime-300'
+                                  : 'bg-[#2A2C30] hover:bg-[#E5092F]/30 text-neutral-300 hover:text-rose-300'
+                              }`}
+                            >
+                              {u.blocked ? 'Unblock' : 'Block'}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -1174,6 +1513,20 @@ export function AdminPanel({
             </div>
           )}
 
+          {/* GAMES CATALOG TAB */}
+          {subTab === 'games' && <AdminGamesTab onFlash={flash} />}
+
+          {/* SECURITY & ACCESS LOCK TAB */}
+          {subTab === 'security' && overview && (
+            <AdminSecurityTab
+              settings={overview.settings}
+              securityLogs={overview.securityLogs || []}
+              onSaveSettings={handleUpdateSettings}
+              onRefreshOverview={fetchOverview}
+              onFlash={flash}
+            />
+          )}
+
           {/* ROUND LOG TAB */}
           {subTab === 'rounds' && overview && (
             <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-5 sm:p-6 overflow-x-auto">
@@ -1206,7 +1559,7 @@ export function AdminPanel({
                         {r.crashPoint.toFixed(2)}x
                       </td>
                       <td className="py-2.5 pr-4 text-xs text-neutral-400 capitalize">
-                        {r.controlSource.replace('_', ' ')}
+                        {(r.controlSource || 'auto').replace('_', ' ')}
                       </td>
                       <td className="py-2.5 pr-4 font-mono text-xs text-neutral-300 tabular-nums">
                         {formatPKR(r.totalBets)} ({r.betCount})
@@ -1229,6 +1582,12 @@ export function AdminPanel({
           )}
         </>
       )}
+
+      <ImageLightbox
+        src={lightbox?.src || null}
+        title={lightbox?.title}
+        onClose={() => setLightbox(null)}
+      />
     </div>
   );
 }

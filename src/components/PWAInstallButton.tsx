@@ -3,15 +3,16 @@ import { Download, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
-  variant?: 'header' | 'card';
+  variant?: 'header' | 'card' | 'banner';
 }
 
 export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   // Hide completely when already running as an installed standalone app
-  if (isInstalled) {
+  if (isInstalled || (variant === 'banner' && dismissed)) {
     return null;
   }
 
@@ -30,7 +31,42 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
 
   return (
     <>
-      {variant === 'card' ? (
+      {variant === 'banner' ? (
+        <div className="w-full bg-[#111114] border-b border-[#2A2A32] px-2.5 sm:px-5 h-11 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              aria-label="Close download bar"
+              className="w-6 h-6 rounded-md hover:bg-white/10 flex items-center justify-center text-neutral-400 hover:text-white shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <img
+              src="/pwa-192x192.png"
+              alt="AeroPulse"
+              className="w-7 h-7 rounded-lg object-cover ring-1 ring-[#F5B942]/45 shrink-0"
+            />
+            <div className="min-w-0 leading-tight">
+              <div className="text-xs font-bold text-white truncate">
+                AeroPulse App
+              </div>
+              <div className="text-[10px] text-neutral-400 truncate">
+                Download for fast full-screen play
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClick}
+            className="h-8 px-3 sm:px-3.5 rounded-lg bg-gradient-to-r from-[#28B800] to-[#34D300] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-[0_0_12px_rgba(40,184,0,0.3)] transition-all"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download now</span>
+          </button>
+        </div>
+      ) : variant === 'card' ? (
         <button
           type="button"
           onClick={handleClick}

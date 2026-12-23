@@ -1,9 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowDownLeft,
+  ChevronLeft,
+  Gamepad2,
+  Headphones,
+  Home,
+  Lock,
   LogOut,
   OctagonX,
   Play,
   Shield,
+  User,
+  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -13,15 +21,51 @@ import { BetPanel } from './components/BetPanel';
 import { WalletView } from './components/WalletView';
 import { ProfileView } from './components/ProfileView';
 import { AdminPanel } from './components/AdminPanel';
+import { HomeLobby } from './components/HomeLobby';
+import { ExtraCrashGame } from './components/ExtraCrashGame';
+import { FortuneGarudaGame } from './components/FortuneGarudaGame';
+import { MoneyComingGame } from './components/MoneyComingGame';
+import { SuperAceGame } from './components/SuperAceGame';
+import { EuropeanRouletteGame } from './components/EuropeanRouletteGame';
+import { SevenUpDownGame } from './components/SevenUpDownGame';
+import { ChickenRoadGame } from './components/ChickenRoadGame';
+import { FortuneGemsGame } from './components/FortuneGemsGame';
+import { LiveSportsArena } from './components/LiveSportsArena';
+import { GameControlDashboard } from './components/GameControlDashboard';
 import { PlaneFlybyIntro } from './components/PlaneFlybyIntro';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { apiRequest, formatPKR, getStoredToken, setStoredToken } from './lib/api';
+import { apiRequest, getStoredToken, setStoredToken } from './lib/api';
 import { getAvatarSrc } from './lib/avatars';
 import { soundEngine } from './lib/sound';
-import { LiveFlightSnapshot, PublicSettings, PublicUser, SupportMessage } from './types';
+import {
+  CrashGameId,
+  LiveFlightSnapshot,
+  LiveSportMatchState,
+  LobbyGame,
+  PublicSettings,
+  PublicUser,
+  SupportMessage,
+  WalletTransaction,
+} from './types';
 
-type AppView = 'flight' | 'wallet' | 'profile' | 'admin';
+type AppView =
+  | 'home'
+  | 'flight'
+  | 'aviator_x'
+  | 'rocket'
+  | 'garuda'
+  | 'money_coming'
+  | 'super_ace'
+  | 'roulette'
+  | 'up_down'
+  | 'chicken_road'
+  | 'fortune_gems'
+  | 'live_sports'
+  | 'wallet'
+  | 'profile'
+  | 'admin'
+  | 'game_control';
 type BetsTab = 'all' | 'my' | 'top';
 
 const DEFAULT_SETTINGS: PublicSettings = {
@@ -32,8 +76,17 @@ const DEFAULT_SETTINGS: PublicSettings = {
   waitingSeconds: 6,
   jazzCashName: '',
   jazzCashNumber: '',
+  jazzCashQrUrl: '',
   easyPaisaName: '',
   easyPaisaNumber: '',
+  easyPaisaQrUrl: '',
+  bankName: '',
+  bankAccountName: '',
+  bankAccountNumber: '',
+  bankQrUrl: '',
+  siteLocked: false,
+  siteLockMessage: '',
+  allowRegistrations: true,
 };
 
 const INITIAL_FLIGHT: LiveFlightSnapshot = {
@@ -54,16 +107,29 @@ const INITIAL_FLIGHT: LiveFlightSnapshot = {
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
   const [user, setUser] = useState<PublicUser | null>(null);
-  const [view, setView] = useState<AppView>('flight');
+  const [view, setView] = useState<AppView>('home');
   const [walletInitialMode, setWalletInitialMode] = useState<'deposit' | 'withdraw'>('deposit');
+  const [profileInitialSection, setProfileInitialSection] = useState<
+    'menu' | 'deposits' | 'withdrawals' | 'help' | 'invite'
+  >('menu');
+  const [adminInitialTab, setAdminInitialTab] = useState<'wallet' | 'games'>('wallet');
+  const [games, setGames] = useState<LobbyGame[]>([]);
+  const [loadingGames, setLoadingGames] = useState(true);
+  const [refreshingBalance, setRefreshingBalance] = useState(false);
   const [incomingSupportMsg, setIncomingSupportMsg] = useState<SupportMessage | null>(null);
+  const [incomingTx, setIncomingTx] = useState<WalletTransaction | null>(null);
   const [betsTab, setBetsTab] = useState<BetsTab>('all');
   const [soundOn, setSoundOn] = useState(true);
 
   const [settings, setSettings] = useState<PublicSettings>(DEFAULT_SETTINGS);
   const [flight, setFlight] = useState<LiveFlightSnapshot>(INITIAL_FLIGHT);
+  const [extraCrash, setExtraCrash] = useState<Record<CrashGameId, LiveFlightSnapshot>>({
+    aviator_x: { ...INITIAL_FLIGHT, roundId: 'ax-init', roundNumber: 2001 },
+    rocket: { ...INITIAL_FLIGHT, roundId: 'rk-init', roundNumber: 3001 },
+  });
+  const [incomingSportMatch, setIncomingSportMatch] = useState<LiveSportMatchState | null>(null);
   const [cashoutBanner, setCashoutBanner] = useState<{
     slot: number;
     mult: number;
@@ -74,7 +140,12 @@ export default function App() {
   const [quickMsg, setQuickMsg] = useState('');
 
   const prevPhaseRef = useRef<string>('WAITING');
+  const viewRef = useRef<AppView>(view);
   const wsRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   const loadPublicSettings = useCallback(async () => {
     try {
@@ -85,10 +156,21 @@ export default function App() {
     }
   }, []);
 
+  const loadLobbyGames = useCallback(async () => {
+    try {
+      const res = await apiRequest<{ games: LobbyGame[] }>('/api/games');
+      setGames(res.games || []);
+    } catch {
+      // keep existing
+    } finally {
+      setLoadingGames(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     (async () => {
-      await loadPublicSettings();
+      await Promise.all([loadPublicSettings(), loadLobbyGames()]);
       const token = getStoredToken();
       if (!token) {
         if (active) setAuthReady(true);
@@ -125,10 +207,12 @@ export default function App() {
           const msg = JSON.parse(String(evt.data));
           if (msg.type === 'flight:state' || msg.type === 'flight:phase') {
             const snap = msg.payload as LiveFlightSnapshot;
-            if (snap.phase === 'FLYING' && prevPhaseRef.current !== 'FLYING') {
-              soundEngine.playTakeoff();
-            } else if (snap.phase === 'CRASHED' && prevPhaseRef.current === 'FLYING') {
-              soundEngine.playCrash();
+            if (viewRef.current === 'flight') {
+              if (snap.phase === 'FLYING' && prevPhaseRef.current !== 'FLYING') {
+                soundEngine.playTakeoff();
+              } else if (snap.phase === 'CRASHED' && prevPhaseRef.current === 'FLYING') {
+                soundEngine.playCrash();
+              }
             }
             prevPhaseRef.current = snap.phase;
             setFlight(snap);
@@ -161,11 +245,52 @@ export default function App() {
             setSettings((prev) => ({ ...prev, ...msg.payload }));
             setFlight((prev) => ({
               ...prev,
-              flightMode: msg.payload.flightMode,
-              flightSpeed: msg.payload.flightSpeed,
+              ...(msg.payload.flightMode ? { flightMode: msg.payload.flightMode } : {}),
+              flightSpeed: msg.payload.flightSpeed ?? prev.flightSpeed,
             }));
           } else if (msg.type === 'support:message') {
             setIncomingSupportMsg(msg.payload as SupportMessage);
+          } else if (msg.type === 'wallet:tx_updated') {
+            setIncomingTx(msg.payload as WalletTransaction);
+          } else if (msg.type === 'games:updated') {
+            if (Array.isArray(msg.payload?.games)) {
+              setGames(msg.payload.games as LobbyGame[]);
+            }
+          } else if (msg.type === 'crash:state' || msg.type === 'crash:phase') {
+            const { gameId, snapshot } = msg.payload as {
+              gameId: CrashGameId;
+              snapshot: LiveFlightSnapshot;
+            };
+            if (gameId === 'aviator_x' || gameId === 'rocket') {
+              setExtraCrash((prev) => ({ ...prev, [gameId]: snapshot }));
+            }
+          } else if (msg.type === 'crash:tick') {
+            const p = msg.payload;
+            if (p?.gameId === 'aviator_x' || p?.gameId === 'rocket') {
+              const gid = p.gameId as CrashGameId;
+              setExtraCrash((prev) => ({
+                ...prev,
+                [gid]: {
+                  ...prev[gid],
+                  phase: p.phase,
+                  multiplier: p.multiplier,
+                  elapsedMs: p.elapsedMs,
+                  countdownMs: p.countdownMs,
+                  onlinePlayers: p.onlinePlayers ?? prev[gid].onlinePlayers,
+                },
+              }));
+            }
+          } else if (msg.type === 'crash:bets') {
+            const p = msg.payload;
+            if (p?.gameId === 'aviator_x' || p?.gameId === 'rocket') {
+              const gid = p.gameId as CrashGameId;
+              setExtraCrash((prev) => ({
+                ...prev,
+                [gid]: { ...prev[gid], activeBets: p.activeBets },
+              }));
+            }
+          } else if (msg.type === 'sports:state' && msg.payload?.match) {
+            setIncomingSportMatch(msg.payload.match as LiveSportMatchState);
           }
         } catch {
           // ignore bad frame
@@ -197,8 +322,13 @@ export default function App() {
   const handleAuthenticated = (token: string, loggedUser: PublicUser) => {
     setStoredToken(token);
     setUser(loggedUser);
-    setView('flight');
-    setShowIntro(true);
+    setView('home');
+    setShowIntro(false);
+    loadLobbyGames();
+  };
+
+  const openHomeLobby = () => {
+    setView('home');
   };
 
   const openGameDashboard = () => {
@@ -206,6 +336,20 @@ export default function App() {
     setView('flight');
     if (comingFromOtherView) {
       setShowIntro(true);
+    }
+  };
+
+  const handleRefreshBalance = async () => {
+    if (refreshingBalance) return;
+    setRefreshingBalance(true);
+    try {
+      const res = await apiRequest<{ user: PublicUser }>('/api/auth/me');
+      setUser(res.user);
+      await loadLobbyGames();
+    } catch {
+      // ignore transient error
+    } finally {
+      setTimeout(() => setRefreshingBalance(false), 350);
     }
   };
 
@@ -217,7 +361,7 @@ export default function App() {
     }
     setStoredToken(null);
     setUser(null);
-    setView('flight');
+    setView('home');
   };
 
   const handlePlaceBet = async (
@@ -313,12 +457,48 @@ export default function App() {
       <>
         {showIntro && <PlaneFlybyIntro onDone={() => setShowIntro(false)} />}
         <OfflineIndicator />
+        {settings.siteLocked && (
+          <div className="bg-[#2A1216] border-b border-[#E5092F]/45 px-4 py-2 text-center text-xs text-rose-200 flex items-center justify-center gap-2">
+            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {settings.siteLockMessage ||
+                'Website is currently locked by Admin. Owner Admin can still sign in below.'}
+            </span>
+          </div>
+        )}
         <AuthGate
           onAuthenticated={handleAuthenticated}
           minLimit={settings.minLimit}
           maxLimit={settings.maxLimit}
         />
       </>
+    );
+  }
+
+  if (settings.siteLocked && user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-[#0E0E10] text-white flex items-center justify-center p-5">
+        <OfflineIndicator />
+        <div className="w-full max-w-sm rounded-2xl bg-[#18191D] border border-[#E5092F]/40 p-6 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#E5092F]/15 border border-[#E5092F]/40 text-rose-300 flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
+          </div>
+          <h1 className="font-display text-lg font-bold text-white">
+            Website Locked
+          </h1>
+          <p className="text-xs text-neutral-300 leading-relaxed">
+            {settings.siteLockMessage ||
+              'Website is temporarily locked by Admin for security updates. Please check back later.'}
+          </p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full h-10 rounded-xl bg-[#26272D] hover:bg-[#32343C] text-xs font-semibold text-white cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -336,15 +516,17 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#09090D] bg-[radial-gradient(ellipse_at_top,rgba(229,9,47,0.09)_0%,rgba(124,58,237,0.05)_30%,rgba(9,9,13,1)_68%)] text-white">
       {showIntro && <PlaneFlybyIntro onDone={() => setShowIntro(false)} />}
 
-      {/* Clean Gaming Aviator Top Bar (Compact Mini-Plane Button jumps directly to Game) */}
-      <header className="sticky top-0 z-40 h-12 px-2.5 sm:px-5 gaming-header flex items-center justify-between gap-2">
+      {/* Sticky Top Chrome: Prominent Download Banner above Main Header */}
+      <div className="sticky top-0 z-40">
+        <PWAInstallButton variant="banner" />
+        <header className="h-12 px-2.5 sm:px-5 gaming-header flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={openGameDashboard}
-          aria-label="Play Aviator Game"
-          title="Play Aviator Game"
+          onClick={openHomeLobby}
+          aria-label="AeroPulse Home Lobby"
+          title="Home Lobby"
           className={`group h-8 pl-1.5 pr-2.5 rounded-full inline-flex items-center gap-1.5 border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-            view === 'flight'
+            view === 'home' || view === 'flight'
               ? 'bg-[#2B121B] border-[#E5092F]/80 shadow-[0_0_16px_rgba(229,9,47,0.4)]'
               : 'bg-[#1D1620] border-[#E5092F]/45 hover:border-[#E5092F] hover:shadow-[0_0_14px_rgba(229,9,47,0.35)]'
           }`}
@@ -367,14 +549,17 @@ export default function App() {
             </svg>
           </span>
           <span className="font-display italic font-black text-sm sm:text-base tracking-tight text-white group-hover:text-[#FF5271] transition-colors">
-            Aviator
+            AeroPulse
           </span>
         </button>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => setView('profile')}
+            onClick={() => {
+              setProfileInitialSection('menu');
+              setView('profile');
+            }}
             aria-label="Profile"
             className={`h-8 pl-1 pr-1 sm:pr-2.5 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               view === 'profile'
@@ -391,56 +576,68 @@ export default function App() {
           </button>
 
           {user.role === 'admin' && (
-            <button
-              type="button"
-              onClick={() => setView('admin')}
-              aria-label="Admin"
-              className={`h-8 px-2 sm:px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                view === 'admin'
-                  ? 'bg-amber-500 text-black border-amber-400'
-                  : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Admin</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setView('game_control')}
+                aria-label="All Games Control"
+                title="All Games Control Dashboard"
+                className={`h-8 px-2 sm:px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  view === 'game_control'
+                    ? 'bg-[#F5B942] text-[#111214] border-[#F5B942]'
+                    : 'bg-[#F5B942]/15 border-[#F5B942]/45 text-[#F5B942] hover:bg-[#F5B942]/25'
+                }`}
+              >
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Games Hub</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminInitialTab('wallet');
+                  setView('admin');
+                }}
+                aria-label="Admin"
+                className={`h-8 px-2 sm:px-2.5 rounded-full inline-flex items-center gap-1 text-xs font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  view === 'admin'
+                    ? 'bg-amber-500 text-black border-amber-400'
+                    : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </button>
+            </>
           )}
-
-          {user.hasDeposited || user.balance > 0 ? (
-            <button
-              type="button"
-              onClick={() => {
-                setWalletInitialMode('deposit');
-                setView('wallet');
-              }}
-              className="h-8 px-2.5 rounded-full bg-[#122915] border border-[#28B800]/50 font-mono text-[11px] sm:text-xs font-bold text-[#4ADE80] hover:text-lime-200 tabular-nums whitespace-nowrap shrink-0 cursor-pointer"
-              title="Open JazzCash / EasyPaisa Wallet"
-            >
-              {formatPKR(user.balance, true)}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setWalletInitialMode('deposit');
-                setView('wallet');
-              }}
-              className="h-8 px-2.5 sm:px-3 rounded-full bg-gradient-to-r from-[#28B800] to-[#34D300] hover:brightness-110 text-white text-[11px] sm:text-xs font-bold shadow-[0_0_12px_rgba(40,184,0,0.35)] whitespace-nowrap shrink-0 cursor-pointer transition-all"
-              title="Deposit via JazzCash or EasyPaisa"
-            >
-              Deposit
-            </button>
-          )}
-
-          <PWAInstallButton variant="header" />
 
           <button
             type="button"
-            onClick={toggleSound}
-            aria-label={soundOn ? 'Mute sound' : 'Enable sound'}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#1D1C24] border border-white/10 hover:bg-[#2A2934] flex items-center justify-center text-neutral-300 cursor-pointer shrink-0"
+            onClick={() => {
+              setWalletInitialMode('deposit');
+              setView('wallet');
+            }}
+            className="h-8 px-2.5 rounded-full bg-[#1C1C20] border border-[#F5B942]/45 hover:border-[#F5B942] font-mono text-[11px] sm:text-xs font-bold text-[#F5B942] tabular-nums whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+            title="Current Balance — Tap to Open Wallet"
           >
-            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-neutral-500" />}
+            <span>
+              Rs{' '}
+              {user.balance.toLocaleString('en-PK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setWalletInitialMode('deposit');
+              setView('wallet');
+            }}
+            className="h-8 px-2.5 sm:px-3 rounded-full bg-gradient-to-r from-[#28B800] to-[#34D300] hover:brightness-110 text-white text-[11px] sm:text-xs font-bold shadow-[0_0_12px_rgba(40,184,0,0.35)] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+            title="Deposit via JazzCash or EasyPaisa"
+          >
+            Deposit
           </button>
 
           <button
@@ -452,29 +649,215 @@ export default function App() {
             <LogOut className="w-3.5 h-3.5" />
           </button>
         </div>
-      </header>
+        </header>
+      </div>
 
-      <main className={`flex-1 ${view !== 'flight' ? 'pb-16' : ''}`}>
+      <main className={`flex-1 ${view === 'wallet' || view === 'admin' ? 'pb-16' : 'pb-2'}`}>
+        {view === 'home' && (
+          <HomeLobby
+            user={user}
+            settings={settings}
+            flight={flight}
+            extraCrashSnapshots={extraCrash}
+            games={games}
+            loadingGames={loadingGames}
+            refreshingBalance={refreshingBalance}
+            onRefreshBalance={handleRefreshBalance}
+            onPlayAviator={openGameDashboard}
+            onLaunchGame={(type) => {
+              if (type === 'aviator') openGameDashboard();
+              else setView(type);
+            }}
+            onOpenDeposit={() => {
+              setWalletInitialMode('deposit');
+              setView('wallet');
+            }}
+            onOpenInvite={() => {
+              setProfileInitialSection('invite');
+              setView('profile');
+            }}
+            onOpenSupport={() => {
+              setProfileInitialSection('help');
+              setView('profile');
+            }}
+            onOpenAdminGames={
+              user.role === 'admin'
+                ? () => setView('game_control')
+                : undefined
+            }
+          />
+        )}
+
+        {(view === 'aviator_x' || view === 'rocket') && (
+          <ExtraCrashGame
+            key={view}
+            gameId={view}
+            user={user}
+            snapshot={extraCrash[view]}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'garuda' && (
+          <FortuneGarudaGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'money_coming' && (
+          <MoneyComingGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'super_ace' && (
+          <SuperAceGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'roulette' && (
+          <EuropeanRouletteGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'up_down' && (
+          <SevenUpDownGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'chicken_road' && (
+          <ChickenRoadGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'fortune_gems' && (
+          <FortuneGemsGame
+            user={user}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'live_sports' && (
+          <LiveSportsArena
+            user={user}
+            incomingMatch={incomingSportMatch}
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onBalanceUpdate={(newBalance) =>
+              setUser((prev) => (prev ? { ...prev, balance: newBalance } : prev))
+            }
+            onBackHome={openHomeLobby}
+          />
+        )}
+
+        {view === 'game_control' && user.role === 'admin' && (
+          <GameControlDashboard
+            flight={flight}
+            extraCrashSnapshots={extraCrash}
+            onSettingsChanged={loadPublicSettings}
+            onOpenLobbyManager={() => {
+              setAdminInitialTab('games');
+              setView('admin');
+            }}
+            onBackHome={openHomeLobby}
+          />
+        )}
+
         {view === 'flight' && (
           <div className="max-w-[1140px] mx-auto px-3 sm:px-4 py-2.5 grid grid-cols-1 lg:grid-cols-[1fr_290px] gap-3 items-start">
             {/* Arena + Dual Bet Cards */}
             <div className="flex flex-col gap-2.5 min-w-0">
-              {/* Recent Multipliers Strip */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                {flight.recentMultipliers.slice(0, 18).map((r, idx) => (
-                  <span
-                    key={`${r.id}-${r.roundNumber}-${idx}`}
-                    className={`px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 border bg-[#16151D] ${
-                      r.crashPoint >= 10
-                        ? 'text-fuchsia-300 border-fuchsia-500/35 shadow-[0_0_8px_rgba(217,70,239,0.2)]'
-                        : r.crashPoint >= 2
-                        ? 'text-violet-300 border-violet-500/30'
-                        : 'text-sky-300 border-sky-500/25'
-                    }`}
-                  >
-                    {r.crashPoint.toFixed(2)}x
-                  </span>
-                ))}
+              {/* Recent Multipliers Strip + Back to Home + In-Game Sound Toggle */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={openHomeLobby}
+                  aria-label="Back to Home"
+                  className="h-7 pl-1.5 pr-2.5 rounded-full bg-[#1D1C24] border border-white/10 hover:border-[#F5B942]/50 text-neutral-200 hover:text-[#F5B942] inline-flex items-center gap-0.5 text-[11px] font-semibold cursor-pointer shrink-0 transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </button>
+                <div className="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {flight.recentMultipliers.slice(0, 18).map((r, idx) => (
+                    <span
+                      key={`${r.id}-${r.roundNumber}-${idx}`}
+                      className={`px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 border bg-[#16151D] ${
+                        r.crashPoint >= 10
+                          ? 'text-fuchsia-300 border-fuchsia-500/35 shadow-[0_0_8px_rgba(217,70,239,0.2)]'
+                          : r.crashPoint >= 2
+                          ? 'text-violet-300 border-violet-500/30'
+                          : 'text-sky-300 border-sky-500/25'
+                      }`}
+                    >
+                      {r.crashPoint.toFixed(2)}x
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-label={soundOn ? 'Mute Aviator sound' : 'Enable Aviator sound'}
+                  title={soundOn ? 'Mute sound' : 'Enable sound'}
+                  className={`h-7 px-2 rounded-full border inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 transition-colors ${
+                    soundOn
+                      ? 'bg-[#1D1C24] border-[#F5B942]/40 text-[#F5B942] hover:bg-[#2A2934]'
+                      : 'bg-[#16151D] border-white/10 text-neutral-500 hover:text-neutral-300'
+                  }`}
+                >
+                  {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                  <span className="hidden sm:inline">{soundOn ? 'Sound' : 'Muted'}</span>
+                </button>
               </div>
 
               {/* Classic Sunburst Flight Arena */}
@@ -482,6 +865,7 @@ export default function App() {
                 flight={flight}
                 waitingSeconds={settings.waitingSeconds}
                 lastCashoutBanner={cashoutBanner}
+                isAdmin={user.role === 'admin'}
               />
 
               {/* Admin Inline Quick Control Dock */}
@@ -674,75 +1058,142 @@ export default function App() {
             user={user}
             settings={settings}
             initialMode={walletInitialMode}
+            incomingTx={incomingTx}
             onBalanceUpdate={(newBalance, updatedUser) =>
               setUser((prev) =>
                 updatedUser ? updatedUser : prev ? { ...prev, balance: newBalance } : prev
               )
             }
+            onBackToGame={openHomeLobby}
+            onOpenSupport={() => {
+              setProfileInitialSection('help');
+              setView('profile');
+            }}
           />
         )}
 
         {view === 'profile' && (
           <ProfileView
+            key={profileInitialSection}
             user={user}
             minLimit={settings.minLimit}
             maxLimit={settings.maxLimit}
+            initialSection={profileInitialSection}
             incomingSupportMsg={incomingSupportMsg}
             onUserUpdated={(updated) => setUser(updated)}
             onOpenWallet={(mode) => {
               setWalletInitialMode(mode);
               setView('wallet');
             }}
+            onBackToGame={openHomeLobby}
             onLogout={handleLogout}
           />
         )}
 
         {view === 'admin' && user.role === 'admin' && (
           <AdminPanel
+            key={adminInitialTab}
             flight={flight}
+            initialSubTab={adminInitialTab}
             onSettingsChanged={loadPublicSettings}
             incomingSupportMsg={incomingSupportMsg}
+            incomingTx={incomingTx}
           />
         )}
       </main>
 
-      {/* Floating Mini-Plane Quick Jump Button on Profile / Wallet / Admin */}
-      {view !== 'flight' && (
-        <button
-          type="button"
-          onClick={openGameDashboard}
-          aria-label="Play Aviator Plane Game"
-          className="fixed bottom-4 right-4 z-30 h-11 pl-2 pr-4 rounded-full bg-gradient-to-r from-[#E5092F] to-[#FF2E55] hover:brightness-110 border border-white/25 text-white font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-[0_6px_24px_rgba(229,9,47,0.55)] cursor-pointer transition-transform hover:scale-105 active:scale-95"
-        >
-          <span className="w-7 h-7 rounded-full bg-black/25 flex items-center justify-center shrink-0">
-            <svg
-              width="17"
-              height="12"
-              viewBox="0 0 116 54"
-              fill="none"
-              className="-rotate-12"
-            >
-              <path d="M26 24L12 6L36 18L26 24Z" fill="#FFFFFF" />
-              <path d="M28 31L18 42L40 34L28 31Z" fill="#FFE4EA" />
-              <path
-                d="M110 27C94 17 58 14 26 21L22 32C54 39 92 36 110 27Z"
-                fill="#FFFFFF"
-              />
-              <path d="M62 28L38 49L28 45L46 27L62 28Z" fill="#FFD1DC" />
-            </svg>
-          </span>
-          <span>Play Game</span>
-        </button>
+      {/* Floating Quick Home Button on Wallet / Admin / Game Control */}
+      {view !== 'home' &&
+        view !== 'flight' &&
+        view !== 'aviator_x' &&
+        view !== 'rocket' &&
+        view !== 'garuda' &&
+        view !== 'money_coming' &&
+        view !== 'super_ace' &&
+        view !== 'roulette' &&
+        view !== 'up_down' &&
+        view !== 'chicken_road' &&
+        view !== 'fortune_gems' &&
+        view !== 'live_sports' &&
+        view !== 'profile' && (
+          <button
+            type="button"
+            onClick={openHomeLobby}
+            aria-label="Back to Home Lobby"
+            className="fixed bottom-4 right-4 z-30 h-11 px-4 rounded-full bg-gradient-to-r from-[#F5B942] to-[#E29B1A] hover:brightness-110 border border-white/25 text-[#111214] font-display font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-[0_6px_24px_rgba(0,0,0,0.5)] cursor-pointer transition-transform hover:scale-105 active:scale-95"
+          >
+            <Home className="w-4 h-4" />
+            <span>Home</span>
+          </button>
+        )}
+
+      {(view === 'home' ||
+        view === 'flight' ||
+        view === 'aviator_x' ||
+        view === 'rocket') && (
+        <nav className="fixed bottom-0 left-0 right-0 z-30 h-14 bg-[#18181B]/95 backdrop-blur-md border-t border-[#2A2A32] grid grid-cols-5 items-center">
+          <button
+            type="button"
+            onClick={openHomeLobby}
+            className={`h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+              view === 'home' ? 'text-[#F5B942]' : 'text-neutral-400 hover:text-white'
+            }`}
+          >
+            <Home className="w-5 h-5" />
+            <span className={`text-[10px] ${view === 'home' ? 'font-bold' : 'font-medium'}`}>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setWalletInitialMode('deposit');
+              setView('wallet');
+            }}
+            className="h-full flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-[#F5B942] cursor-pointer"
+          >
+            <ArrowDownLeft className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Deposit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProfileInitialSection('invite');
+              setView('profile');
+            }}
+            className="h-full flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-[#F5B942] cursor-pointer"
+          >
+            <Users className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Invite</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProfileInitialSection('help');
+              setView('profile');
+            }}
+            className="h-full flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-[#F5B942] cursor-pointer"
+          >
+            <Headphones className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Support</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProfileInitialSection('menu');
+              setView('profile');
+            }}
+            className="h-full flex flex-col items-center justify-center gap-0.5 text-neutral-400 hover:text-white cursor-pointer"
+          >
+            <User className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Profile</span>
+          </button>
+        </nav>
       )}
 
       <OfflineIndicator />
-
-      <footer className="px-4 py-2 border-t border-[#1F2024] text-[11px] text-neutral-500 flex flex-wrap items-center justify-between gap-2">
-        <span>Aviator · Pakistani PKR Play Credits Demo</span>
-        <span>
-          JazzCash & EasyPaisa Limits: {formatPKR(settings.minLimit)} – {formatPKR(settings.maxLimit)}
-        </span>
-      </footer>
     </div>
   );
 }
