@@ -7,6 +7,48 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer as createViteServer } from 'vite';
+import {
+  ARCADE_BUILTIN_IDS,
+  ARCADE_GAME_IDS,
+  ARCADE_LOBBY_GAMES,
+  createDefaultArcadeControls,
+  createDefaultArcadeStats,
+  registerArcadeRoutes,
+} from './server-arcade.ts';
+import type {
+  ArcadeControlConfig,
+  ArcadeGameId,
+  ArcadeHistoryEntry,
+  ArcadeStats,
+} from './server-arcade.ts';
+import {
+  TRENDING_BUILTIN_IDS,
+  TRENDING_GAME_IDS,
+  TRENDING_LOBBY_GAMES,
+  createDefaultTrendingControls,
+  createDefaultTrendingStats,
+  registerTrendingRoutes,
+} from './server-trending.ts';
+import type {
+  TrendingControlConfig,
+  TrendingGameId,
+  TrendingHistoryEntry,
+  TrendingStats,
+} from './server-trending.ts';
+import {
+  ULTRA_BUILTIN_IDS,
+  ULTRA_GAME_IDS,
+  ULTRA_LOBBY_GAMES,
+  createDefaultUltraControls,
+  createDefaultUltraStats,
+  registerUltraRoutes,
+} from './server-ultra.ts';
+import type {
+  UltraControlConfig,
+  UltraGameId,
+  UltraHistoryEntry,
+  UltraStats,
+} from './server-ultra.ts';
 
 dotenv.config();
 
@@ -38,7 +80,7 @@ interface StoredUser {
   createdAt: string;
 }
 
-type ReceivingMethod = 'JazzCash' | 'EasyPaisa' | 'Bank Transfer';
+type ReceivingMethod = 'JazzCash' | 'EasyPaisa' | 'SadaPay' | 'NayaPay' | 'Bank Transfer' | 'Crypto';
 
 interface ReceivingAccount {
   id: string;
@@ -116,10 +158,20 @@ interface AppSettings {
   easyPaisaName: string;
   easyPaisaNumber: string;
   easyPaisaQrUrl?: string;
+  sadaPayName?: string;
+  sadaPayNumber?: string;
+  sadaPayQrUrl?: string;
+  nayaPayName?: string;
+  nayaPayNumber?: string;
+  nayaPayQrUrl?: string;
   bankName?: string;
   bankAccountName?: string;
   bankAccountNumber?: string;
   bankQrUrl?: string;
+  cryptoNetwork?: string;
+  cryptoWalletAddress?: string;
+  cryptoQrUrl?: string;
+  cryptoUsdRate?: number;
   siteLocked?: boolean;
   siteLockMessage?: string;
   allowRegistrations?: boolean;
@@ -138,6 +190,9 @@ type GameLaunchType =
   | 'chicken_road'
   | 'fortune_gems'
   | 'live_sports'
+  | ArcadeGameId
+  | TrendingGameId
+  | UltraGameId
   | 'url'
   | 'coming_soon';
 type CrashGameId = 'aviator_x' | 'rocket';
@@ -466,6 +521,15 @@ interface StoreData {
   chickenRoadSessions?: Record<string, ChickenRoadActiveSession>;
   chickenRoadHistory?: ChickenRoadHistoryEntry[];
   liveSportsHistory?: Record<SportId, LiveSportResultEntry[]>;
+  arcadeControls?: Record<ArcadeGameId, ArcadeControlConfig>;
+  arcadeStats?: Record<ArcadeGameId, ArcadeStats>;
+  arcadeHistory?: ArcadeHistoryEntry[];
+  trendingControls?: Record<TrendingGameId, TrendingControlConfig>;
+  trendingStats?: Record<TrendingGameId, TrendingStats>;
+  trendingHistory?: TrendingHistoryEntry[];
+  ultraControls?: Record<UltraGameId, UltraControlConfig>;
+  ultraStats?: Record<UltraGameId, UltraStats>;
+  ultraHistory?: UltraHistoryEntry[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
@@ -874,6 +938,42 @@ function createDefaultGames(): LobbyGame[] {
       enabled: true,
       createdAt: now,
     },
+    ...ARCADE_LOBBY_GAMES.map((g) => ({
+      id: g.id,
+      title: g.title,
+      provider: g.provider,
+      category: g.category,
+      isHot: g.isHot,
+      launchType: g.gameId as GameLaunchType,
+      accentColor: g.accentColor,
+      sortOrder: g.sortOrder,
+      enabled: true,
+      createdAt: now,
+    })),
+    ...TRENDING_LOBBY_GAMES.map((g) => ({
+      id: g.id,
+      title: g.title,
+      provider: g.provider,
+      category: g.category,
+      isHot: g.isHot,
+      launchType: g.gameId as GameLaunchType,
+      accentColor: g.accentColor,
+      sortOrder: g.sortOrder,
+      enabled: true,
+      createdAt: now,
+    })),
+    ...ULTRA_LOBBY_GAMES.map((g) => ({
+      id: g.id,
+      title: g.title,
+      provider: g.provider,
+      category: g.category,
+      isHot: g.isHot,
+      launchType: g.gameId as GameLaunchType,
+      accentColor: g.accentColor,
+      sortOrder: g.sortOrder,
+      enabled: true,
+      createdAt: now,
+    })),
   ];
 }
 
@@ -897,10 +997,20 @@ function buildPublicSettings(forAdmin = false) {
     easyPaisaName: store.settings.easyPaisaName || '',
     easyPaisaNumber: store.settings.easyPaisaNumber || '',
     easyPaisaQrUrl: store.settings.easyPaisaQrUrl || '',
+    sadaPayName: store.settings.sadaPayName || '',
+    sadaPayNumber: store.settings.sadaPayNumber || '',
+    sadaPayQrUrl: store.settings.sadaPayQrUrl || '',
+    nayaPayName: store.settings.nayaPayName || '',
+    nayaPayNumber: store.settings.nayaPayNumber || '',
+    nayaPayQrUrl: store.settings.nayaPayQrUrl || '',
     bankName: store.settings.bankName || '',
     bankAccountName: store.settings.bankAccountName || '',
     bankAccountNumber: store.settings.bankAccountNumber || '',
     bankQrUrl: store.settings.bankQrUrl || '',
+    cryptoNetwork: store.settings.cryptoNetwork || 'USDT TRC20',
+    cryptoWalletAddress: store.settings.cryptoWalletAddress || '',
+    cryptoQrUrl: store.settings.cryptoQrUrl || '',
+    cryptoUsdRate: Number(store.settings.cryptoUsdRate) > 0 ? Number(store.settings.cryptoUsdRate) : 280,
     siteLocked: Boolean(store.settings.siteLocked),
     siteLockMessage:
       store.settings.siteLockMessage ||
@@ -1027,10 +1137,20 @@ function createInitialStore(): StoreData {
       easyPaisaName: '',
       easyPaisaNumber: '',
       easyPaisaQrUrl: '',
+      sadaPayName: '',
+      sadaPayNumber: '',
+      sadaPayQrUrl: '',
+      nayaPayName: '',
+      nayaPayNumber: '',
+      nayaPayQrUrl: '',
       bankName: '',
       bankAccountName: '',
       bankAccountNumber: '',
       bankQrUrl: '',
+      cryptoNetwork: 'USDT TRC20',
+      cryptoWalletAddress: '',
+      cryptoQrUrl: '',
+      cryptoUsdRate: 280,
       siteLocked: false,
       siteLockMessage:
         'Website is temporarily locked by Admin for security updates. Please check back later.',
@@ -1148,6 +1268,9 @@ function loadStore(): StoreData {
           'game-chicken-road-main',
           'game-fortune-gems-main',
           'game-live-sports-main',
+          ...ARCADE_BUILTIN_IDS,
+          ...TRENDING_BUILTIN_IDS,
+          ...ULTRA_BUILTIN_IDS,
         ]);
         parsed.games = parsed.games.filter(
           (g) => allowedBuiltIns.has(g.id) || (g.launchType === 'url' && g.launchUrl)
@@ -1213,6 +1336,51 @@ function loadStore(): StoreData {
       }
       if (!parsed.liveSportsHistory || typeof parsed.liveSportsHistory !== 'object') {
         parsed.liveSportsHistory = { cricket: [], basketball: [], snooker: [], wrestling: [], foosball: [] };
+      }
+      const defArcControls = createDefaultArcadeControls();
+      const loadedArcControls = parsed.arcadeControls || ({} as Record<ArcadeGameId, Partial<ArcadeControlConfig>>);
+      parsed.arcadeControls = ARCADE_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defArcControls[id], ...(loadedArcControls[id] || {}) };
+        return acc;
+      }, {} as Record<ArcadeGameId, ArcadeControlConfig>);
+      const defArcStats = createDefaultArcadeStats();
+      const loadedArcStats = parsed.arcadeStats || ({} as Record<ArcadeGameId, Partial<ArcadeStats>>);
+      parsed.arcadeStats = ARCADE_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defArcStats[id], ...(loadedArcStats[id] || {}) };
+        return acc;
+      }, {} as Record<ArcadeGameId, ArcadeStats>);
+      if (!Array.isArray(parsed.arcadeHistory)) {
+        parsed.arcadeHistory = [];
+      }
+      const defTrdControls = createDefaultTrendingControls();
+      const loadedTrdControls = parsed.trendingControls || ({} as Record<TrendingGameId, Partial<TrendingControlConfig>>);
+      parsed.trendingControls = TRENDING_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defTrdControls[id], ...(loadedTrdControls[id] || {}) };
+        return acc;
+      }, {} as Record<TrendingGameId, TrendingControlConfig>);
+      const defTrdStats = createDefaultTrendingStats();
+      const loadedTrdStats = parsed.trendingStats || ({} as Record<TrendingGameId, Partial<TrendingStats>>);
+      parsed.trendingStats = TRENDING_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defTrdStats[id], ...(loadedTrdStats[id] || {}) };
+        return acc;
+      }, {} as Record<TrendingGameId, TrendingStats>);
+      if (!Array.isArray(parsed.trendingHistory)) {
+        parsed.trendingHistory = [];
+      }
+      const defUltraControls = createDefaultUltraControls();
+      const loadedUltraControls = parsed.ultraControls || ({} as Record<UltraGameId, Partial<UltraControlConfig>>);
+      parsed.ultraControls = ULTRA_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defUltraControls[id], ...(loadedUltraControls[id] || {}) };
+        return acc;
+      }, {} as Record<UltraGameId, UltraControlConfig>);
+      const defUltraStats = createDefaultUltraStats();
+      const loadedUltraStats = parsed.ultraStats || ({} as Record<UltraGameId, Partial<UltraStats>>);
+      parsed.ultraStats = ULTRA_GAME_IDS.reduce((acc, id) => {
+        acc[id] = { ...defUltraStats[id], ...(loadedUltraStats[id] || {}) };
+        return acc;
+      }, {} as Record<UltraGameId, UltraStats>);
+      if (!Array.isArray(parsed.ultraHistory)) {
+        parsed.ultraHistory = [];
       }
       if (!Array.isArray(parsed.miniGameRounds)) {
         parsed.miniGameRounds = [];
@@ -1881,6 +2049,9 @@ const ALLOWED_GAME_LAUNCH_TYPES: GameLaunchType[] = [
   'chicken_road',
   'fortune_gems',
   'live_sports',
+  ...ARCADE_GAME_IDS,
+  ...TRENDING_GAME_IDS,
+  ...ULTRA_GAME_IDS,
   'url',
   'coming_soon',
 ];
@@ -1896,6 +2067,9 @@ const PROTECTED_BUILTIN_GAME_IDS = new Set([
   'game-chicken-road-main',
   'game-fortune-gems-main',
   'game-live-sports-main',
+  ...ARCADE_BUILTIN_IDS,
+  ...TRENDING_BUILTIN_IDS,
+  ...ULTRA_BUILTIN_IDS,
 ]);
 const ALLOWED_GAME_ACCENTS = ['#E5092F', '#F5B942', '#3B82F6', '#10B981', '#8B5CF6'];
 
@@ -2015,6 +2189,21 @@ app.post('/api/admin/games/:id/toggle', requireAdmin, (req, res) => {
         game.launchType === 'live_sports')
     ) {
       store.gameControls[game.launchType].enabled = req.body.enabled;
+    } else if (
+      store.arcadeControls &&
+      (ARCADE_GAME_IDS as string[]).includes(game.launchType)
+    ) {
+      store.arcadeControls[game.launchType as ArcadeGameId].enabled = req.body.enabled;
+    } else if (
+      store.trendingControls &&
+      (TRENDING_GAME_IDS as string[]).includes(game.launchType)
+    ) {
+      store.trendingControls[game.launchType as TrendingGameId].enabled = req.body.enabled;
+    } else if (
+      store.ultraControls &&
+      (ULTRA_GAME_IDS as string[]).includes(game.launchType)
+    ) {
+      store.ultraControls[game.launchType as UltraGameId].enabled = req.body.enabled;
     }
   }
   if (typeof req.body?.isHot === 'boolean') {
@@ -6115,34 +6304,48 @@ app.get('/api/wallet/transactions', requireAuth, (req: AuthedRequest, res) => {
 
 app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
   const amount = roundTwo(Number(req.body?.amount));
-  const method = String(req.body?.method || 'JazzCash').slice(0, 30);
+  const rawMethod = String(req.body?.method || 'JazzCash').slice(0, 30);
+  const allowedDepositMethods = ['QR Code', 'JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Crypto'];
+  const method = allowedDepositMethods.includes(rawMethod) ? rawMethod : '';
   const accountName = String(req.body?.accountName || '').trim().slice(0, 80);
-  const accountNumber = String(req.body?.accountNumber || '').trim().slice(0, 40);
-  const reference = String(req.body?.reference || '').trim().slice(0, 60);
-  const proofImage = typeof req.body?.proofImage === 'string' ? req.body.proofImage : '';
+  const accountNumber = String(req.body?.accountNumber || '').trim().slice(0, 120);
+  const reference = String(req.body?.reference || '').trim().slice(0, 100);
+  const isCrypto = method === 'Crypto';
+  const usdRate = Number(store.settings.cryptoUsdRate) > 0 ? Number(store.settings.cryptoUsdRate) : 280;
+  let finalAmount = amount;
+  let finalReference = reference;
 
-  if (!Number.isFinite(amount) || amount < store.settings.minLimit || amount > store.settings.maxLimit) {
+  if (!method) {
     return res.status(400).json({
-      error: `Deposit limit is ${store.settings.minLimit.toLocaleString('en-PK')} PKR to ${store.settings.maxLimit.toLocaleString('en-PK')} PKR.`,
+      error: 'Bank Transfer is disabled for deposits. Please use QR Wallet, JazzCash, Easypaisa, SadaPay, NayaPay, or Crypto.',
     });
   }
-  if (!accountName || accountName.length < 2) {
-    return res.status(400).json({ error: 'Please enter the account holder name.' });
-  }
-  if (!accountNumber || accountNumber.replace(/\D/g, '').length < 8) {
-    return res.status(400).json({ error: 'Please enter a valid account number.' });
-  }
-
-  let proofFile: string | undefined;
-  if (proofImage) {
-    try {
-      const saved = saveValidatedImageDataUrl(proofImage, PROOF_UPLOAD_DIR, 'proof');
-      proofFile = saved.filename;
-    } catch (err) {
+  if (isCrypto) {
+    const usdAmount = roundTwo(Number(req.body?.usdAmount));
+    if (!Number.isFinite(usdAmount) || usdAmount < 1 || usdAmount > 1000) {
       return res.status(400).json({
-        error: err instanceof Error ? err.message : 'Invalid payment screenshot.',
+        error: 'Crypto deposit limit is $1 to $1,000 USD.',
       });
     }
+    finalAmount = roundTwo(usdAmount * usdRate);
+    finalReference = reference
+      ? `$${usdAmount.toFixed(2)} USD · ${reference}`
+      : `$${usdAmount.toFixed(2)} USD · ${store.settings.cryptoNetwork || 'USDT TRC20'}`;
+    if (!accountNumber || accountNumber.replace(/[^a-zA-Z0-9]/g, '').length < 6) {
+      return res.status(400).json({ error: 'Please enter a valid crypto wallet address or Pay ID.' });
+    }
+  } else {
+    if (!Number.isFinite(amount) || amount < store.settings.minLimit || amount > store.settings.maxLimit) {
+      return res.status(400).json({
+        error: `Deposit limit is ${store.settings.minLimit.toLocaleString('en-PK')} PKR to ${store.settings.maxLimit.toLocaleString('en-PK')} PKR.`,
+      });
+    }
+    if (!accountNumber || accountNumber.replace(/\D/g, '').length < 8) {
+      return res.status(400).json({ error: 'Please enter a valid account number.' });
+    }
+  }
+  if (!accountName || accountName.length < 2) {
+    return res.status(400).json({ error: isCrypto ? 'Please enter your wallet label or name.' : 'Please enter the account holder name.' });
   }
 
   const auto = store.settings.autoApproveDeposits;
@@ -6151,13 +6354,12 @@ app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
     userId: req.currentUser!.id,
     userName: req.currentUser!.name,
     type: 'deposit',
-    amount,
+    amount: finalAmount,
     method,
     accountName,
     accountNumber,
-    reference: reference || `TID-${Date.now().toString().slice(-6)}`,
-    hasProof: Boolean(proofFile),
-    proofFile,
+    reference: finalReference || `TID-${Date.now().toString().slice(-6)}`,
+    hasProof: false,
     status: auto ? 'approved' : 'pending',
     createdAt: new Date().toISOString(),
     reviewedAt: auto ? new Date().toISOString() : undefined,
@@ -6165,8 +6367,8 @@ app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
 
   store.transactions.unshift(tx);
   if (auto) {
-    req.currentUser!.balance = roundTwo(req.currentUser!.balance + amount);
-    req.currentUser!.totalDeposited = roundTwo((req.currentUser!.totalDeposited || 0) + amount);
+    req.currentUser!.balance = roundTwo(req.currentUser!.balance + finalAmount);
+    req.currentUser!.totalDeposited = roundTwo((req.currentUser!.totalDeposited || 0) + finalAmount);
     req.currentUser!.hasDeposited = true;
     notifyUserBalance(req.currentUser!.id);
   }
@@ -6181,7 +6383,7 @@ app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
 });
 
 // ---- RECEIVING ACCOUNTS & PAYMENT PIN ----
-const ALLOWED_RECEIVING_METHODS: ReceivingMethod[] = ['JazzCash', 'EasyPaisa', 'Bank Transfer'];
+const ALLOWED_RECEIVING_METHODS: ReceivingMethod[] = ['JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Bank Transfer', 'Crypto'];
 
 app.get('/api/wallet/accounts', requireAuth, (req: AuthedRequest, res) => {
   const list = (store.receivingAccounts || [])
@@ -6194,22 +6396,30 @@ app.post('/api/wallet/accounts', requireAuth, (req: AuthedRequest, res) => {
   const userId = req.currentUser!.id;
   const rawMethod = String(req.body?.method || '');
   if (!ALLOWED_RECEIVING_METHODS.includes(rawMethod as ReceivingMethod)) {
-    return res.status(400).json({ error: 'Select JazzCash, EasyPaisa, or Bank Transfer.' });
+    return res.status(400).json({ error: 'Select JazzCash, EasyPaisa, SadaPay, NayaPay, Bank Transfer, or Crypto.' });
   }
   const method = rawMethod as ReceivingMethod;
   const bankName = String(req.body?.bankName || '').trim().slice(0, 60);
   const accountName = String(req.body?.accountName || '').trim().slice(0, 80);
-  const accountNumber = String(req.body?.accountNumber || '').trim().slice(0, 40);
+  const accountNumber = String(req.body?.accountNumber || '').trim().slice(0, 120);
   const makeDefault = Boolean(req.body?.isDefault);
 
   if (method === 'Bank Transfer' && bankName.length < 2) {
     return res.status(400).json({ error: 'Please select or enter your bank name.' });
   }
+  if (method === 'Crypto' && bankName.length < 2) {
+    return res.status(400).json({ error: 'Please select your crypto network (e.g. USDT TRC20).' });
+  }
   if (!accountName || accountName.length < 2) {
     return res.status(400).json({ error: 'Please enter the account holder name.' });
   }
   const digitsOnly = accountNumber.replace(/\D/g, '');
-  if (method === 'Bank Transfer') {
+  if (method === 'Crypto') {
+    const cleanAlphaNum = accountNumber.replace(/[^a-zA-Z0-9]/g, '');
+    if (cleanAlphaNum.length < 6) {
+      return res.status(400).json({ error: 'Enter a valid crypto wallet address or Pay ID.' });
+    }
+  } else if (method === 'Bank Transfer') {
     const cleanAlphaNum = accountNumber.replace(/[^a-zA-Z0-9]/g, '');
     if (cleanAlphaNum.length < 8) {
       return res.status(400).json({ error: 'Enter a valid bank account number or IBAN.' });
@@ -6244,7 +6454,7 @@ app.post('/api/wallet/accounts', requireAuth, (req: AuthedRequest, res) => {
     id: `ra-${crypto.randomUUID()}`,
     userId,
     method,
-    bankName: method === 'Bank Transfer' ? bankName : undefined,
+    bankName: method === 'Bank Transfer' || method === 'Crypto' ? bankName : undefined,
     accountName,
     accountNumber,
     isDefault: shouldBeDefault,
@@ -6352,15 +6562,35 @@ app.post('/api/wallet/withdraw', requireAuth, (req: AuthedRequest, res) => {
     }
   }
 
-  if (!Number.isFinite(amount) || amount < store.settings.minLimit || amount > store.settings.maxLimit) {
-    return res.status(400).json({
-      error: `Withdrawal limit is ${store.settings.minLimit.toLocaleString('en-PK')} PKR to ${store.settings.maxLimit.toLocaleString('en-PK')} PKR.`,
-    });
+  const isCryptoWithdraw = method === 'Crypto';
+  const usdRate = Number(store.settings.cryptoUsdRate) > 0 ? Number(store.settings.cryptoUsdRate) : 280;
+  let finalAmount = amount;
+  let finalRef = reference;
+
+  if (isCryptoWithdraw) {
+    const usdAmount = roundTwo(Number(req.body?.usdAmount));
+    if (!Number.isFinite(usdAmount) || usdAmount < 1 || usdAmount > 1000) {
+      return res.status(400).json({
+        error: 'Crypto withdrawal limit is $1 to $1,000 USD.',
+      });
+    }
+    finalAmount = roundTwo(usdAmount * usdRate);
+    finalRef = `$${usdAmount.toFixed(2)} USD · ${reference || 'Crypto Payout'}`;
+  } else {
+    if (!Number.isFinite(amount) || amount < store.settings.minLimit || amount > store.settings.maxLimit) {
+      return res.status(400).json({
+        error: `Withdrawal limit is ${store.settings.minLimit.toLocaleString('en-PK')} PKR to ${store.settings.maxLimit.toLocaleString('en-PK')} PKR.`,
+      });
+    }
   }
   if (!accountName || accountName.length < 2) {
     return res.status(400).json({ error: 'Please add or select a receiving account first.' });
   }
-  if (!accountNumber || accountNumber.replace(/\D/g, '').length < 8) {
+  if (isCryptoWithdraw) {
+    if (!accountNumber || accountNumber.replace(/[^a-zA-Z0-9]/g, '').length < 6) {
+      return res.status(400).json({ error: 'Please enter a valid crypto wallet address or Pay ID.' });
+    }
+  } else if (!accountNumber || accountNumber.replace(/\D/g, '').length < 8) {
     return res.status(400).json({ error: 'Please enter a valid JazzCash / EasyPaisa / Bank account number.' });
   }
   if (!req.currentUser!.hasDeposited || (req.currentUser!.totalDeposited || 0) <= 0) {
@@ -6368,11 +6598,11 @@ app.post('/api/wallet/withdraw', requireAuth, (req: AuthedRequest, res) => {
       error: 'Deposit at least once before withdrawing. Only deposited and earned balance can be withdrawn.',
     });
   }
-  if (req.currentUser!.balance < amount) {
+  if (req.currentUser!.balance < finalAmount) {
     return res.status(400).json({ error: 'Insufficient balance for this withdrawal.' });
   }
 
-  req.currentUser!.balance = roundTwo(req.currentUser!.balance - amount);
+  req.currentUser!.balance = roundTwo(req.currentUser!.balance - finalAmount);
   const auto = store.settings.autoApproveWithdrawals;
 
   const tx: StoredTransaction = {
@@ -6380,11 +6610,11 @@ app.post('/api/wallet/withdraw', requireAuth, (req: AuthedRequest, res) => {
     userId: req.currentUser!.id,
     userName: req.currentUser!.name,
     type: 'withdraw',
-    amount,
+    amount: finalAmount,
     method,
     accountName,
     accountNumber,
-    reference: reference || `${method} Payout`,
+    reference: finalRef || `${method} Payout`,
     status: auto ? 'approved' : 'pending',
     createdAt: new Date().toISOString(),
     reviewedAt: auto ? new Date().toISOString() : undefined,
@@ -6658,6 +6888,30 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
   if (typeof body.easyPaisaNumber === 'string') {
     store.settings.easyPaisaNumber = body.easyPaisaNumber.trim().slice(0, 30);
   }
+  if (typeof body.sadaPayName === 'string') {
+    store.settings.sadaPayName = body.sadaPayName.trim().slice(0, 60);
+  }
+  if (typeof body.sadaPayNumber === 'string') {
+    store.settings.sadaPayNumber = body.sadaPayNumber.trim().slice(0, 30);
+  }
+  if (typeof body.nayaPayName === 'string') {
+    store.settings.nayaPayName = body.nayaPayName.trim().slice(0, 60);
+  }
+  if (typeof body.nayaPayNumber === 'string') {
+    store.settings.nayaPayNumber = body.nayaPayNumber.trim().slice(0, 30);
+  }
+  if (typeof body.cryptoNetwork === 'string') {
+    store.settings.cryptoNetwork = body.cryptoNetwork.trim().slice(0, 30) || 'USDT TRC20';
+  }
+  if (typeof body.cryptoWalletAddress === 'string') {
+    store.settings.cryptoWalletAddress = body.cryptoWalletAddress.trim().slice(0, 120);
+  }
+  if (body.cryptoUsdRate !== undefined) {
+    const rate = Number(body.cryptoUsdRate);
+    if (Number.isFinite(rate) && rate >= 1 && rate <= 2000) {
+      store.settings.cryptoUsdRate = roundTwo(rate);
+    }
+  }
   if (typeof body.bankName === 'string') {
     store.settings.bankName = body.bankName.trim().slice(0, 60);
   }
@@ -6670,13 +6924,16 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
 
   // Handle QR code uploads/removals safely
   const qrSlots: {
-    bodyKey: 'jazzCashQrImage' | 'easyPaisaQrImage' | 'bankQrImage';
-    settingKey: 'jazzCashQrUrl' | 'easyPaisaQrUrl' | 'bankQrUrl';
+    bodyKey: 'jazzCashQrImage' | 'easyPaisaQrImage' | 'sadaPayQrImage' | 'nayaPayQrImage' | 'bankQrImage' | 'cryptoQrImage';
+    settingKey: 'jazzCashQrUrl' | 'easyPaisaQrUrl' | 'sadaPayQrUrl' | 'nayaPayQrUrl' | 'bankQrUrl' | 'cryptoQrUrl';
     prefix: string;
   }[] = [
     { bodyKey: 'jazzCashQrImage', settingKey: 'jazzCashQrUrl', prefix: 'qr-jc' },
     { bodyKey: 'easyPaisaQrImage', settingKey: 'easyPaisaQrUrl', prefix: 'qr-ep' },
+    { bodyKey: 'sadaPayQrImage', settingKey: 'sadaPayQrUrl', prefix: 'qr-sp' },
+    { bodyKey: 'nayaPayQrImage', settingKey: 'nayaPayQrUrl', prefix: 'qr-np' },
     { bodyKey: 'bankQrImage', settingKey: 'bankQrUrl', prefix: 'qr-bank' },
+    { bodyKey: 'cryptoQrImage', settingKey: 'cryptoQrUrl', prefix: 'qr-cr' },
   ];
 
   for (const slot of qrSlots) {
@@ -6946,6 +7203,111 @@ app.post('/api/admin/support/:userId/reply', requireAdmin, (req, res) => {
   scheduleSave();
   emitSupportMessage(msgObj);
   res.status(201).json({ message: msgObj });
+});
+
+registerArcadeRoutes(app, {
+  getControls: () => {
+    if (!store.arcadeControls) store.arcadeControls = createDefaultArcadeControls();
+    return store.arcadeControls;
+  },
+  getStats: () => {
+    if (!store.arcadeStats) store.arcadeStats = createDefaultArcadeStats();
+    return store.arcadeStats;
+  },
+  getHistory: (gameId) => {
+    if (!Array.isArray(store.arcadeHistory)) store.arcadeHistory = [];
+    return store.arcadeHistory.filter((h) => h.gameId === gameId).slice(0, 20);
+  },
+  pushHistory: (entry) => {
+    if (!Array.isArray(store.arcadeHistory)) store.arcadeHistory = [];
+    store.arcadeHistory.unshift(entry);
+    if (store.arcadeHistory.length > 250) {
+      store.arcadeHistory = store.arcadeHistory.slice(0, 250);
+    }
+  },
+  save: () => scheduleSave(),
+  sendBalance: (userId) => notifyUserBalance(userId),
+  logSecurity: (event, detail, actor, ip) => addSecurityLog(event, detail, actor, ip),
+  getClientIp: (req) => getClientIp(req),
+  requireAuth: (req, res, next) => requireAuth(req as AuthedRequest, res, next),
+  requireAdmin: (req, res, next) => requireAdmin(req as AuthedRequest, res, next),
+  syncLobbyEnabled: (gameId, enabled) => {
+    const lobby = (store.games || []).find((g) => g.launchType === gameId);
+    if (lobby) {
+      lobby.enabled = enabled;
+      broadcast('games:updated', { games: getSortedPublicGames() });
+    }
+  },
+});
+
+registerTrendingRoutes(app, {
+  getControls: () => {
+    if (!store.trendingControls) store.trendingControls = createDefaultTrendingControls();
+    return store.trendingControls;
+  },
+  getStats: () => {
+    if (!store.trendingStats) store.trendingStats = createDefaultTrendingStats();
+    return store.trendingStats;
+  },
+  getHistory: (gameId) => {
+    if (!Array.isArray(store.trendingHistory)) store.trendingHistory = [];
+    return store.trendingHistory.filter((h) => h.gameId === gameId).slice(0, 20);
+  },
+  pushHistory: (entry) => {
+    if (!Array.isArray(store.trendingHistory)) store.trendingHistory = [];
+    store.trendingHistory.unshift(entry);
+    if (store.trendingHistory.length > 300) {
+      store.trendingHistory = store.trendingHistory.slice(0, 300);
+    }
+  },
+  save: () => scheduleSave(),
+  sendBalance: (userId) => notifyUserBalance(userId),
+  logSecurity: (event, detail, actor, ip) => addSecurityLog(event, detail, actor, ip),
+  getClientIp: (req) => getClientIp(req),
+  requireAuth: (req, res, next) => requireAuth(req as AuthedRequest, res, next),
+  requireAdmin: (req, res, next) => requireAdmin(req as AuthedRequest, res, next),
+  syncLobbyEnabled: (gameId, enabled) => {
+    const lobby = (store.games || []).find((g) => g.launchType === gameId);
+    if (lobby) {
+      lobby.enabled = enabled;
+      broadcast('games:updated', { games: getSortedPublicGames() });
+    }
+  },
+});
+
+registerUltraRoutes(app, {
+  getControls: () => {
+    if (!store.ultraControls) store.ultraControls = createDefaultUltraControls();
+    return store.ultraControls;
+  },
+  getStats: () => {
+    if (!store.ultraStats) store.ultraStats = createDefaultUltraStats();
+    return store.ultraStats;
+  },
+  getHistory: (gameId) => {
+    if (!Array.isArray(store.ultraHistory)) store.ultraHistory = [];
+    return store.ultraHistory.filter((h) => h.gameId === gameId).slice(0, 20);
+  },
+  pushHistory: (entry) => {
+    if (!Array.isArray(store.ultraHistory)) store.ultraHistory = [];
+    store.ultraHistory.unshift(entry);
+    if (store.ultraHistory.length > 500) {
+      store.ultraHistory = store.ultraHistory.slice(0, 500);
+    }
+  },
+  save: () => scheduleSave(),
+  sendBalance: (userId) => notifyUserBalance(userId),
+  logSecurity: (event, detail, actor, ip) => addSecurityLog(event, detail, actor, ip),
+  getClientIp: (req) => getClientIp(req),
+  requireAuth: (req, res, next) => requireAuth(req as AuthedRequest, res, next),
+  requireAdmin: (req, res, next) => requireAdmin(req as AuthedRequest, res, next),
+  syncLobbyEnabled: (gameId, enabled) => {
+    const lobby = (store.games || []).find((g) => g.launchType === gameId);
+    if (lobby) {
+      lobby.enabled = enabled;
+      broadcast('games:updated', { games: getSortedPublicGames() });
+    }
+  },
 });
 
 // ============================================================

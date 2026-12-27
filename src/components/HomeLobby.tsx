@@ -25,13 +25,57 @@ import upDownCoverImg from '../assets/images/updown_cover_1797992556643.jpg';
 import chickenRoadCoverImg from '../assets/images/chicken_road_cover_1797993596336.jpg';
 import fortuneGemsCoverImg from '../assets/images/fortune_gems_cover_1797993596555.jpg';
 import liveSportsCoverImg from '../assets/images/live_sports_cover_1797993786769.jpg';
+import { ARCADE_IMAGE_COVERS, ArcadeVectorCover } from './arcade/ArcadeCovers';
 import {
+  TRENDING_GAME_ID_LIST,
+  TRENDING_IMAGE_COVERS,
+  TRENDING_SUBTITLES,
+  TrendingVectorCover,
+} from './trending/TrendingCovers';
+import {
+  ULTRA_IMAGE_COVERS,
+  UltraPosterCover,
+} from './ultra/UltraCovers';
+import {
+  ULTRA_GAME_ID_LIST,
+  ULTRA_SUBTITLES,
+} from './ultra/ultraCatalog';
+import {
+  ArcadeGameId,
   CrashGameId,
   LiveFlightSnapshot,
   LobbyGame,
   PublicSettings,
   PublicUser,
+  TrendingGameId,
+  UltraGameId,
 } from '../types';
+
+const ARCADE_GAME_ID_LIST: ArcadeGameId[] = [
+  'mines',
+  'plinko',
+  'dragon_tiger',
+  'andar_bahar',
+  'tower',
+  'lucky_wheel',
+  'hilo',
+  'limbo',
+  'dice',
+  'coin_flip',
+];
+
+const ARCADE_SUBTITLES: Record<ArcadeGameId, string> = {
+  mines: 'GEMS · UP TO 200×',
+  plinko: 'DROP · UP TO 130×',
+  dragon_tiger: 'CARDS · TIE 50×',
+  andar_bahar: 'CLASSIC · 2.0×',
+  tower: 'CLIMB · 8 FLOORS',
+  lucky_wheel: 'SPIN · UP TO 25×',
+  hilo: 'STREAK · HI / LO',
+  limbo: 'TARGET · 500×',
+  dice: 'SLIDER · 99× MAX',
+  coin_flip: 'FLIP · 1.94× RUN',
+};
 
 const DEFAULT_COVERS: Record<string, string> = {
   aviator: aviatorHeroImg,
@@ -45,6 +89,9 @@ const DEFAULT_COVERS: Record<string, string> = {
   chicken_road: chickenRoadCoverImg,
   fortune_gems: fortuneGemsCoverImg,
   live_sports: liveSportsCoverImg,
+  ...(ARCADE_IMAGE_COVERS as Record<string, string>),
+  ...(TRENDING_IMAGE_COVERS as Record<string, string>),
+  ...(ULTRA_IMAGE_COVERS as Record<string, string>),
 };
 
 interface HomeLobbyProps {
@@ -70,6 +117,9 @@ interface HomeLobbyProps {
       | 'chicken_road'
       | 'fortune_gems'
       | 'live_sports'
+      | ArcadeGameId
+      | TrendingGameId
+      | UltraGameId
   ) => void;
   onOpenDeposit: () => void;
   onOpenInvite: () => void;
@@ -160,10 +210,13 @@ export function HomeLobby({
       game.launchType === 'up_down' ||
       game.launchType === 'chicken_road' ||
       game.launchType === 'fortune_gems' ||
-      game.launchType === 'live_sports'
+      game.launchType === 'live_sports' ||
+      (ARCADE_GAME_ID_LIST as string[]).includes(game.launchType) ||
+      (TRENDING_GAME_ID_LIST as string[]).includes(game.launchType) ||
+      (ULTRA_GAME_ID_LIST as string[]).includes(game.launchType)
     ) {
       if (onLaunchGame) {
-        onLaunchGame(game.launchType);
+        onLaunchGame(game.launchType as Parameters<NonNullable<HomeLobbyProps['onLaunchGame']>>[0]);
         return;
       }
     }
@@ -467,6 +520,22 @@ export function HomeLobby({
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
+                  ) : game.launchType === 'hilo' ||
+                    game.launchType === 'limbo' ||
+                    game.launchType === 'dice' ||
+                    game.launchType === 'coin_flip' ? (
+                    <ArcadeVectorCover gameId={game.launchType} />
+                  ) : game.launchType === 'color_prediction' ||
+                    game.launchType === 'balloon_pop' ||
+                    game.launchType === 'fortune_54' ||
+                    game.launchType === 'keno' ||
+                    game.launchType === 'royal_poker' ||
+                    game.launchType === 'scratch_card' ||
+                    game.launchType === 'vault_heist' ||
+                    game.launchType === 'red_dog' ? (
+                    <TrendingVectorCover gameId={game.launchType} />
+                  ) : (ULTRA_GAME_ID_LIST as string[]).includes(game.launchType) ? (
+                    <UltraPosterCover gameId={game.launchType as UltraGameId} />
                   ) : (
                     <div
                       className="w-full h-full flex flex-col items-center justify-center p-3 text-center"
@@ -567,6 +636,12 @@ export function HomeLobby({
                         ? 'GEMS · 15× EX'
                         : game.launchType === 'live_sports'
                         ? 'LIVE STREAM BET'
+                        : (ARCADE_GAME_ID_LIST as string[]).includes(game.launchType)
+                        ? ARCADE_SUBTITLES[game.launchType as ArcadeGameId]
+                        : (TRENDING_GAME_ID_LIST as string[]).includes(game.launchType)
+                        ? TRENDING_SUBTITLES[game.launchType as TrendingGameId]
+                        : (ULTRA_GAME_ID_LIST as string[]).includes(game.launchType)
+                        ? ULTRA_SUBTITLES[game.launchType as UltraGameId]
                         : game.launchType === 'url'
                         ? game.provider
                         : 'SOON'}

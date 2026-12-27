@@ -21,7 +21,7 @@ export interface PublicUser {
   createdAt: string;
 }
 
-export type ReceivingMethod = 'JazzCash' | 'EasyPaisa' | 'Bank Transfer';
+export type ReceivingMethod = 'JazzCash' | 'EasyPaisa' | 'SadaPay' | 'NayaPay' | 'Bank Transfer' | 'Crypto';
 
 export interface ReceivingAccount {
   id: string;
@@ -112,10 +112,20 @@ export interface AppSettings {
   easyPaisaName: string;
   easyPaisaNumber: string;
   easyPaisaQrUrl?: string;
+  sadaPayName?: string;
+  sadaPayNumber?: string;
+  sadaPayQrUrl?: string;
+  nayaPayName?: string;
+  nayaPayNumber?: string;
+  nayaPayQrUrl?: string;
   bankName?: string;
   bankAccountName?: string;
   bankAccountNumber?: string;
   bankQrUrl?: string;
+  cryptoNetwork?: string;
+  cryptoWalletAddress?: string;
+  cryptoQrUrl?: string;
+  cryptoUsdRate?: number;
   siteLocked?: boolean;
   siteLockMessage?: string;
   allowRegistrations?: boolean;
@@ -133,10 +143,20 @@ export interface PublicSettings {
   easyPaisaName: string;
   easyPaisaNumber: string;
   easyPaisaQrUrl?: string;
+  sadaPayName?: string;
+  sadaPayNumber?: string;
+  sadaPayQrUrl?: string;
+  nayaPayName?: string;
+  nayaPayNumber?: string;
+  nayaPayQrUrl?: string;
   bankName?: string;
   bankAccountName?: string;
   bankAccountNumber?: string;
   bankQrUrl?: string;
+  cryptoNetwork?: string;
+  cryptoWalletAddress?: string;
+  cryptoQrUrl?: string;
+  cryptoUsdRate?: number;
   siteLocked?: boolean;
   siteLockMessage?: string;
   allowRegistrations?: boolean;
@@ -177,6 +197,110 @@ export interface AdminOverview {
 }
 
 export type GameCategory = 'Hot' | 'Mini Games' | 'Slot' | 'Cards' | 'Fishing';
+export type ArcadeGameId =
+  | 'mines'
+  | 'plinko'
+  | 'dragon_tiger'
+  | 'andar_bahar'
+  | 'hilo'
+  | 'limbo'
+  | 'dice'
+  | 'coin_flip'
+  | 'tower'
+  | 'lucky_wheel';
+
+export type ArcadeForcedOutcome = 'auto' | 'win' | 'big_win' | 'loss';
+
+export interface ArcadeControlConfig {
+  enabled: boolean;
+  minBet: number;
+  maxBet: number;
+  winChancePercent: number;
+  maxMultiplier: number;
+  forceNextOutcome: ArcadeForcedOutcome;
+}
+
+export type TrendingGameId =
+  | 'baccarat'
+  | 'blackjack'
+  | 'sic_bo'
+  | 'teen_patti'
+  | 'keno'
+  | 'goal_strike'
+  | 'scratch_card'
+  | 'royal_poker'
+  | 'fortune_54'
+  | 'color_prediction'
+  | 'balloon_pop'
+  | 'vault_heist'
+  | 'red_dog'
+  | 'olympus_slots';
+
+export type UltraEngineType = 'slot' | 'crash' | 'grid' | 'table' | 'wheel' | 'action';
+
+export type UltraGameId =
+  | 'gates_anubis'
+  | 'sugar_rush_vip'
+  | 'sweet_bonanza_x'
+  | 'big_bass_king'
+  | 'wolf_gold_pro'
+  | 'book_of_pharaoh'
+  | 'aztec_sun'
+  | 'dragon_pearl'
+  | 'starlight_crown'
+  | 'wild_west_bounty'
+  | 'buffalo_stampede'
+  | 'mega_joker_vip'
+  | 'jet_x_pro'
+  | 'spaceman_nova'
+  | 'cricket_x'
+  | 'balloon_blitz'
+  | 'speed_racer_x'
+  | 'helicopter_vip'
+  | 'stock_pulse'
+  | 'meteor_drop'
+  | 'diamonds_pro'
+  | 'squid_glass'
+  | 'jungle_temple'
+  | 'gold_digger'
+  | 'pirate_treasure'
+  | 'laser_heist'
+  | 'rooftop_run'
+  | 'bomb_defuse'
+  | 'teen_patti_royal'
+  | 'texas_holdem_duel'
+  | 'caribbean_stud'
+  | 'three_card_brag'
+  | 'casino_war'
+  | 'pontoon_21'
+  | 'fan_tan_live'
+  | 'poker_hi_lo_pro'
+  | 'crazy_wheel'
+  | 'lightning_dice'
+  | 'craps_express'
+  | 'chuck_a_luck'
+  | 'money_drop_wheel'
+  | 'monopoly_roll'
+  | 'lucky_spin_pro'
+  | 'penalty_duel'
+  | 'cricket_super_over'
+  | 'plinko_x1000'
+  | 'free_kick_pro'
+  | 'boxing_ko'
+  | 'horse_derby'
+  | 'greyhound_sprint';
+
+export type UltraForcedOutcome = 'auto' | 'win' | 'big_win' | 'loss';
+
+export interface UltraControlConfig {
+  enabled: boolean;
+  minBet: number;
+  maxBet: number;
+  winChancePercent: number;
+  maxMultiplier: number;
+  forceNextOutcome: UltraForcedOutcome;
+}
+
 export type GameLaunchType =
   | 'aviator'
   | 'aviator_x'
@@ -189,6 +313,9 @@ export type GameLaunchType =
   | 'chicken_road'
   | 'fortune_gems'
   | 'live_sports'
+  | ArcadeGameId
+  | TrendingGameId
+  | UltraGameId
   | 'url'
   | 'coming_soon';
 

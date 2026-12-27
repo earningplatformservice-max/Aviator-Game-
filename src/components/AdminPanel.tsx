@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Cloud,
   Copy,
   Gamepad2,
   ImagePlus,
@@ -33,6 +34,7 @@ import {
 import { ImageLightbox, ProofThumbnailButton } from './ProofImageModal';
 import { AdminGamesTab } from './AdminGamesTab';
 import { AdminSecurityTab } from './AdminSecurityTab';
+import { AdminDriveTab } from './AdminDriveTab';
 
 interface AdminPanelProps {
   flight: LiveFlightSnapshot;
@@ -42,7 +44,7 @@ interface AdminPanelProps {
   incomingTx?: WalletTransaction | null;
 }
 
-type AdminSubTab = 'flight' | 'wallet' | 'games' | 'users' | 'support' | 'rounds' | 'security';
+type AdminSubTab = 'flight' | 'wallet' | 'games' | 'users' | 'support' | 'rounds' | 'security' | 'drive';
 
 const QUICK_TARGETS = [1.2, 2.0, 3.5, 5.0, 10.0, 25.0, 50.0, 100.0];
 
@@ -72,10 +74,20 @@ export function AdminPanel({
   const [easyPaisaName, setEasyPaisaName] = useState('');
   const [easyPaisaNumber, setEasyPaisaNumber] = useState('');
   const [easyPaisaQrDraft, setEasyPaisaQrDraft] = useState<string | null | undefined>(undefined);
+  const [sadaPayName, setSadaPayName] = useState('');
+  const [sadaPayNumber, setSadaPayNumber] = useState('');
+  const [sadaPayQrDraft, setSadaPayQrDraft] = useState<string | null | undefined>(undefined);
+  const [nayaPayName, setNayaPayName] = useState('');
+  const [nayaPayNumber, setNayaPayNumber] = useState('');
+  const [nayaPayQrDraft, setNayaPayQrDraft] = useState<string | null | undefined>(undefined);
   const [bankName, setBankName] = useState('');
   const [bankAccountName, setBankAccountName] = useState('');
   const [bankAccountNumber, setBankAccountNumber] = useState('');
   const [bankQrDraft, setBankQrDraft] = useState<string | null | undefined>(undefined);
+  const [cryptoNetwork, setCryptoNetwork] = useState('USDT TRC20');
+  const [cryptoWalletAddress, setCryptoWalletAddress] = useState('');
+  const [cryptoUsdRate, setCryptoUsdRate] = useState('280');
+  const [cryptoQrDraft, setCryptoQrDraft] = useState<string | null | undefined>(undefined);
   const [savingAccounts, setSavingAccounts] = useState(false);
   const [balanceInputs, setBalanceInputs] = useState<Record<string, string>>({});
   const [currentPassword, setCurrentPassword] = useState('');
@@ -118,12 +130,22 @@ export function AdminPanel({
       setJazzCashNumber(data.settings.jazzCashNumber || '');
       setEasyPaisaName(data.settings.easyPaisaName || '');
       setEasyPaisaNumber(data.settings.easyPaisaNumber || '');
+      setSadaPayName(data.settings.sadaPayName || '');
+      setSadaPayNumber(data.settings.sadaPayNumber || '');
+      setNayaPayName(data.settings.nayaPayName || '');
+      setNayaPayNumber(data.settings.nayaPayNumber || '');
       setBankName(data.settings.bankName || '');
       setBankAccountName(data.settings.bankAccountName || '');
       setBankAccountNumber(data.settings.bankAccountNumber || '');
       setJazzCashQrDraft(undefined);
       setEasyPaisaQrDraft(undefined);
+      setSadaPayQrDraft(undefined);
+      setNayaPayQrDraft(undefined);
       setBankQrDraft(undefined);
+      setCryptoNetwork(data.settings.cryptoNetwork || 'USDT TRC20');
+      setCryptoWalletAddress(data.settings.cryptoWalletAddress || '');
+      setCryptoUsdRate(String(data.settings.cryptoUsdRate || 280));
+      setCryptoQrDraft(undefined);
       if (data.settings.nextCrashTarget) {
         setTargetInput(String(data.settings.nextCrashTarget));
       }
@@ -288,7 +310,7 @@ export function AdminPanel({
   };
 
   const handlePickQr = async (
-    slot: 'jazzCash' | 'easyPaisa' | 'bank',
+    slot: 'jazzCash' | 'easyPaisa' | 'sadaPay' | 'nayaPay' | 'bank' | 'crypto',
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
@@ -298,6 +320,9 @@ export function AdminPanel({
       const { dataUrl } = await readAndCompressImage(file, 1000, true);
       if (slot === 'jazzCash') setJazzCashQrDraft(dataUrl);
       else if (slot === 'easyPaisa') setEasyPaisaQrDraft(dataUrl);
+      else if (slot === 'sadaPay') setSadaPayQrDraft(dataUrl);
+      else if (slot === 'nayaPay') setNayaPayQrDraft(dataUrl);
+      else if (slot === 'crypto') setCryptoQrDraft(dataUrl);
       else setBankQrDraft(dataUrl);
       flash('ok', 'QR code ready — click Save Payment Accounts & QR Codes to publish.');
     } catch (err) {
@@ -313,13 +338,23 @@ export function AdminPanel({
         jazzCashNumber,
         easyPaisaName,
         easyPaisaNumber,
+        sadaPayName,
+        sadaPayNumber,
+        nayaPayName,
+        nayaPayNumber,
         bankName,
         bankAccountName,
         bankAccountNumber,
+        cryptoNetwork,
+        cryptoWalletAddress,
+        cryptoUsdRate: Number(cryptoUsdRate) || 280,
       };
       if (jazzCashQrDraft !== undefined) patch.jazzCashQrImage = jazzCashQrDraft;
       if (easyPaisaQrDraft !== undefined) patch.easyPaisaQrImage = easyPaisaQrDraft;
+      if (sadaPayQrDraft !== undefined) patch.sadaPayQrImage = sadaPayQrDraft;
+      if (nayaPayQrDraft !== undefined) patch.nayaPayQrImage = nayaPayQrDraft;
       if (bankQrDraft !== undefined) patch.bankQrImage = bankQrDraft;
+      if (cryptoQrDraft !== undefined) patch.cryptoQrImage = cryptoQrDraft;
       await handleUpdateSettings(
         patch,
         'Saved — payment accounts and QR codes are live on the Deposit page.'
@@ -585,6 +620,16 @@ export function AdminPanel({
           <ShieldCheck className="w-3.5 h-3.5" />
           Security
         </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('drive')}
+          className={`h-9 px-4 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            subTab === 'drive' ? 'bg-sky-500 text-white font-bold' : 'text-sky-300 hover:text-sky-200'
+          }`}
+        >
+          <Cloud className="w-3.5 h-3.5" />
+          Cloud &amp; Drive
+        </button>
       </div>
 
       {loading && !overview ? (
@@ -646,7 +691,6 @@ export function AdminPanel({
                             <th className="py-2.5 pr-4 font-medium">Player</th>
                             <th className="py-2.5 pr-4 font-medium">Type &amp; Method</th>
                             <th className="py-2.5 pr-4 font-medium">Account Name &amp; Number</th>
-                            <th className="py-2.5 pr-4 font-medium">Proof</th>
                             <th className="py-2.5 pr-4 font-medium">Amount</th>
                             <th className="py-2.5 pr-4 font-medium">Status</th>
                             <th className="py-2.5 text-right font-medium">Action</th>
@@ -686,17 +730,6 @@ export function AdminPanel({
                                 <div className="text-[11px] text-neutral-500 font-mono">
                                   {tx.reference}
                                 </div>
-                              </td>
-                              <td className="py-3 pr-4">
-                                {tx.hasProof ? (
-                                  <ProofThumbnailButton
-                                    txId={tx.id}
-                                    label={`${tx.userName} · ${tx.method} · ${formatPKR(tx.amount)}`}
-                                    onOpen={(src, title) => setLightbox({ src, title })}
-                                  />
-                                ) : (
-                                  <span className="text-[11px] text-neutral-500">None</span>
-                                )}
                               </td>
                               <td
                                 className={`py-3 pr-4 font-mono font-bold tabular-nums whitespace-nowrap ${
@@ -760,7 +793,7 @@ export function AdminPanel({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {/* JazzCash */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
                     <div className="text-xs font-bold text-rose-400 flex items-center gap-1.5">
@@ -883,11 +916,11 @@ export function AdminPanel({
                     })()}
                   </div>
 
-                  {/* Bank / Universal QR */}
+                  {/* Universal QR Wallet */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
                     <div className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
                       <QrCode className="w-3.5 h-3.5" />
-                      Bank / Universal QR
+                      Universal QR Wallet
                     </div>
                     <input
                       type="text"
@@ -950,6 +983,205 @@ export function AdminPanel({
                       );
                     })()}
                   </div>
+
+                  {/* SadaPay */}
+                  <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
+                    <div className="text-xs font-bold text-[#00D4A8] flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      SadaPay Account &amp; QR
+                    </div>
+                    <input
+                      type="text"
+                      value={sadaPayName}
+                      onChange={(e) => setSadaPayName(e.target.value)}
+                      placeholder="SadaPay account name"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#00D4A8]"
+                    />
+                    <input
+                      type="text"
+                      value={sadaPayNumber}
+                      onChange={(e) => setSadaPayNumber(e.target.value)}
+                      placeholder="03001234567"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#00D4A8]"
+                    />
+                    {(() => {
+                      const previewUrl =
+                        sadaPayQrDraft === null
+                          ? ''
+                          : sadaPayQrDraft || overview.settings.sadaPayQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'SadaPay QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="SadaPay QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSadaPayQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-[#00D4A8] bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload SadaPay QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('sadaPay', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* NayaPay */}
+                  <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
+                    <div className="text-xs font-bold text-[#FF8A33] flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      NayaPay Account &amp; QR
+                    </div>
+                    <input
+                      type="text"
+                      value={nayaPayName}
+                      onChange={(e) => setNayaPayName(e.target.value)}
+                      placeholder="NayaPay account name"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#FF8A33]"
+                    />
+                    <input
+                      type="text"
+                      value={nayaPayNumber}
+                      onChange={(e) => setNayaPayNumber(e.target.value)}
+                      placeholder="03001234567"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#FF8A33]"
+                    />
+                    {(() => {
+                      const previewUrl =
+                        nayaPayQrDraft === null
+                          ? ''
+                          : nayaPayQrDraft || overview.settings.nayaPayQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'NayaPay QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="NayaPay QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setNayaPayQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-[#FF8A33] bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload NayaPay QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('nayaPay', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Crypto ($1–$1,000 USD) */}
+                  <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#26A17B]/45">
+                    <div className="text-xs font-bold text-[#26A17B] flex items-center gap-1.5">
+                      <QrCode className="w-3.5 h-3.5" />
+                      Crypto Wallet ($1–$1,000 USD)
+                    </div>
+                    <select
+                      value={cryptoNetwork}
+                      onChange={(e) => setCryptoNetwork(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white focus:outline-none focus:border-[#26A17B]"
+                    >
+                      <option value="USDT TRC20">USDT TRC20</option>
+                      <option value="USDT BEP20">USDT BEP20</option>
+                      <option value="USDT ERC20">USDT ERC20</option>
+                      <option value="BTC">Bitcoin (BTC)</option>
+                      <option value="Binance Pay">Binance Pay ID</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={cryptoWalletAddress}
+                      onChange={(e) => setCryptoWalletAddress(e.target.value)}
+                      placeholder="Wallet address / Binance Pay ID"
+                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#26A17B]"
+                    />
+                    <label className="block space-y-1">
+                      <span className="text-[11px] text-neutral-400">USD to PKR Rate (1 USD = ? PKR)</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={2000}
+                        step="0.5"
+                        value={cryptoUsdRate}
+                        onChange={(e) => setCryptoUsdRate(e.target.value)}
+                        className="w-full h-9 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-xs text-[#F5B942] focus:outline-none focus:border-[#26A17B]"
+                      />
+                    </label>
+                    {(() => {
+                      const previewUrl =
+                        cryptoQrDraft === null
+                          ? ''
+                          : cryptoQrDraft || overview.settings.cryptoQrUrl || '';
+                      return (
+                        <div className="space-y-2 pt-1">
+                          {previewUrl && (
+                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
+                              <button
+                                type="button"
+                                onClick={() => setLightbox({ src: previewUrl, title: 'Crypto QR Code' })}
+                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
+                              >
+                                <img src={previewUrl} alt="Crypto QR" className="w-12 h-12 object-contain" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCryptoQrDraft(null)}
+                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Remove QR
+                              </button>
+                            </div>
+                          )}
+                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-[#26A17B] bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            {previewUrl ? 'Replace QR Code' : 'Upload Crypto QR'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              onChange={(e) => handlePickQr('crypto', e)}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      );
+                    })()}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -968,24 +1200,40 @@ export function AdminPanel({
                       setJazzCashNumber('');
                       setEasyPaisaName('');
                       setEasyPaisaNumber('');
+                      setSadaPayName('');
+                      setSadaPayNumber('');
+                      setNayaPayName('');
+                      setNayaPayNumber('');
                       setBankName('');
                       setBankAccountName('');
                       setBankAccountNumber('');
                       setJazzCashQrDraft(null);
                       setEasyPaisaQrDraft(null);
+                      setSadaPayQrDraft(null);
+                      setNayaPayQrDraft(null);
                       setBankQrDraft(null);
+                      setCryptoWalletAddress('');
+                      setCryptoQrDraft(null);
                       handleUpdateSettings(
                         {
                           jazzCashName: '',
                           jazzCashNumber: '',
                           easyPaisaName: '',
                           easyPaisaNumber: '',
+                          sadaPayName: '',
+                          sadaPayNumber: '',
+                          nayaPayName: '',
+                          nayaPayNumber: '',
                           bankName: '',
                           bankAccountName: '',
                           bankAccountNumber: '',
+                          cryptoWalletAddress: '',
                           jazzCashQrImage: null,
                           easyPaisaQrImage: null,
+                          sadaPayQrImage: null,
+                          nayaPayQrImage: null,
                           bankQrImage: null,
+                          cryptoQrImage: null,
                         },
                         'All payment numbers and QR codes cleared.'
                       );
@@ -1580,6 +1828,9 @@ export function AdminPanel({
               </table>
             </div>
           )}
+
+          {/* CLOUD & GOOGLE DRIVE */}
+          {subTab === 'drive' && <AdminDriveTab overview={overview} />}
         </>
       )}
 

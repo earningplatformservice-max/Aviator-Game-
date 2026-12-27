@@ -32,14 +32,48 @@ type WithdrawChannel = 'quick' | 'normal' | 'bank';
 
 const PAKISTAN_BANKS = [
   'Meezan Bank',
-  'HBL (Habib Bank)',
-  'UBL (United Bank)',
-  'Bank Alfalah',
+  'HBL (Habib Bank Limited)',
+  'UBL (United Bank Limited)',
   'MCB Bank',
-  'Allied Bank',
+  'Allied Bank (ABL)',
+  'Bank Alfalah',
+  'National Bank of Pakistan (NBP)',
+  'The Bank of Punjab (BOP)',
+  'Askari Bank',
   'Faysal Bank',
+  'HabibMetro Bank',
+  'Standard Chartered Pakistan',
+  'JS Bank',
+  'Soneri Bank',
+  'BankIslami Pakistan',
+  'MCB Islamic Bank',
+  'Dubai Islamic Bank Pakistan',
+  'Al Baraka Bank Pakistan',
+  'The Bank of Khyber (BOK)',
+  'Sindh Bank',
+  'Bank Makramah (Summit Bank)',
+  'Silkbank',
+  'Samba Bank',
+  'Zarai Taraqiati Bank (ZTBL)',
+  'First Women Bank',
+  'Citibank Pakistan',
+  'ICBC Pakistan',
+  'Bank of China Pakistan',
+  'Deutsche Bank Pakistan',
+  'Mashreq Bank Pakistan',
+  'Raqami Islamic Digital Bank',
   'SadaPay',
   'NayaPay',
+  'JazzCash (Mobilink Microfinance)',
+  'Easypaisa (Telenor Microfinance)',
+  'UPaisa (U Microfinance Bank)',
+  'Khushhali Microfinance Bank',
+  'FINCA Microfinance Bank',
+  'HBL Microfinance Bank',
+  'Apna Microfinance Bank',
+  'NRSP Microfinance Bank',
+  'LOLC Microfinance Bank',
+  'Advans Pakistan Microfinance',
   'Other Bank',
 ];
 
@@ -77,12 +111,38 @@ function ReceivingBadge({ method }: { method: ReceivingMethod }) {
       </span>
     );
   }
+  if (method === 'SadaPay') {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-[#00D4A8] text-[#052B23] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[11px] tracking-tight">SP</span>
+        <span className="w-5 h-1 rounded-full bg-[#FF6B6B] mt-0.5" />
+      </span>
+    );
+  }
+  if (method === 'NayaPay') {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-[#FF6B00] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[11px] tracking-tight">NP</span>
+        <span className="w-5 h-1 rounded-full bg-white mt-0.5" />
+      </span>
+    );
+  }
+  if (method === 'Crypto') {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-[#26A17B] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[14px] leading-none">₮</span>
+        <span className="text-[7px] tracking-wider font-mono mt-0.5">USDT</span>
+      </span>
+    );
+  }
   return (
     <span className="w-9 h-9 rounded-lg bg-[#0A66E8] text-white flex items-center justify-center shrink-0">
       <Building2 className="w-5 h-5" />
     </span>
   );
 }
+
+const CRYPTO_NETWORKS = ['USDT TRC20', 'USDT BEP20', 'USDT ERC20', 'BTC', 'Binance Pay'];
 
 interface WithdrawPanelProps {
   user: PublicUser;
@@ -175,23 +235,29 @@ export function WithdrawPanel({
     matchingAccounts[0] ||
     null;
 
+  const isCryptoSelected = activeAccount?.method === 'Crypto';
+  const cryptoRate = Number(settings.cryptoUsdRate) > 0 ? Number(settings.cryptoUsdRate) : 280;
   const parsedAmount = Number(amount);
+  const parsedPkrWithdraw = isCryptoSelected
+    ? Math.round(parsedAmount * cryptoRate * 100) / 100
+    : parsedAmount;
   const isAmountValid =
     amount.trim() !== '' &&
     Number.isFinite(parsedAmount) &&
-    parsedAmount >= minLimit &&
-    parsedAmount <= maxLimit;
+    (isCryptoSelected
+      ? parsedAmount >= 1 && parsedAmount <= 1000
+      : parsedAmount >= minLimit && parsedAmount <= maxLimit);
 
   const canConfirmWithdraw =
     Boolean(activeAccount) &&
     user.hasDeposited &&
     isAmountValid &&
-    parsedAmount <= user.balance &&
+    parsedPkrWithdraw <= user.balance &&
     (!user.hasPaymentPin || /^\d{4,6}$/.test(paymentPin));
 
   const openAddAccount = (method: ReceivingMethod) => {
     setDraftMethod(method);
-    setDraftBank(PAKISTAN_BANKS[0]);
+    setDraftBank(method === 'Crypto' ? CRYPTO_NETWORKS[0] : PAKISTAN_BANKS[0]);
     setDraftName(user.name || '');
     setDraftNumber('');
     setDraftDefault(accounts.length === 0);
@@ -221,7 +287,8 @@ export function WithdrawPanel({
         method: 'POST',
         body: JSON.stringify({
           method: draftMethod,
-          bankName: draftMethod === 'Bank Transfer' ? draftBank : undefined,
+          bankName:
+            draftMethod === 'Bank Transfer' || draftMethod === 'Crypto' ? draftBank : undefined,
           accountName: draftName.trim(),
           accountNumber: draftNumber.trim(),
           isDefault: draftDefault,
@@ -340,11 +407,13 @@ export function WithdrawPanel({
     if (!isAmountValid) {
       setFeedback({
         kind: 'err',
-        text: `Amount must be between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
+        text: isCryptoSelected
+          ? 'Crypto withdrawal limit is $1 to $1,000 USD.'
+          : `Amount must be between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
       });
       return;
     }
-    if (parsedAmount > user.balance) {
+    if (parsedPkrWithdraw > user.balance) {
       setFeedback({
         kind: 'err',
         text: 'Insufficient balance for this withdrawal.',
@@ -368,7 +437,8 @@ export function WithdrawPanel({
       }>('/api/wallet/withdraw', {
         method: 'POST',
         body: JSON.stringify({
-          amount: parsedAmount,
+          amount: parsedPkrWithdraw,
+          usdAmount: isCryptoSelected ? parsedAmount : undefined,
           receivingAccountId: activeAccount.id,
           paymentPin: user.hasPaymentPin ? paymentPin.trim() : undefined,
         }),
@@ -722,20 +792,38 @@ export function WithdrawPanel({
                         htmlFor="withdraw-amount-input"
                         className="text-sm font-bold text-white"
                       >
-                        Withdrawal Amount
+                        {isCryptoSelected ? 'Withdrawal Amount (USD)' : 'Withdrawal Amount'}
                       </label>
-                      {activeAccount && user.balance >= minLimit && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const maxNow = Math.min(maxLimit, Math.floor(user.balance));
-                            setAmount(String(maxNow));
-                            setFeedback(null);
-                          }}
-                          className="text-xs font-semibold text-[#F5B942] hover:text-amber-300 cursor-pointer"
-                        >
-                          Max Rs {Math.min(maxLimit, Math.floor(user.balance)).toLocaleString('en-PK')}
-                        </button>
+                      {activeAccount && (
+                        isCryptoSelected ? (
+                          user.balance >= cryptoRate && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const maxUsd = Math.min(1000, Math.floor((user.balance / cryptoRate) * 100) / 100);
+                                setAmount(String(maxUsd));
+                                setFeedback(null);
+                              }}
+                              className="text-xs font-semibold text-[#26A17B] hover:text-emerald-300 cursor-pointer"
+                            >
+                              Max ${Math.min(1000, Math.floor((user.balance / cryptoRate) * 100) / 100).toFixed(2)}
+                            </button>
+                          )
+                        ) : (
+                          user.balance >= minLimit && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const maxNow = Math.min(maxLimit, Math.floor(user.balance));
+                                setAmount(String(maxNow));
+                                setFeedback(null);
+                              }}
+                              className="text-xs font-semibold text-[#F5B942] hover:text-amber-300 cursor-pointer"
+                            >
+                              Max Rs {Math.min(maxLimit, Math.floor(user.balance)).toLocaleString('en-PK')}
+                            </button>
+                          )
+                        )
                       )}
                     </div>
 
@@ -748,13 +836,16 @@ export function WithdrawPanel({
                           : 'bg-[#1A1A1E] border-[#4A4A54]'
                       }`}
                     >
-                      <span className="text-sm font-bold text-white shrink-0">Rs</span>
+                      <span className="text-sm font-bold text-white shrink-0">
+                        {isCryptoSelected ? '$' : 'Rs'}
+                      </span>
                       <input
                         id="withdraw-amount-input"
                         type="number"
-                        inputMode="numeric"
-                        min={minLimit}
-                        max={maxLimit}
+                        inputMode="decimal"
+                        step={isCryptoSelected ? '0.01' : '1'}
+                        min={isCryptoSelected ? 1 : minLimit}
+                        max={isCryptoSelected ? 1000 : maxLimit}
                         disabled={!activeAccount}
                         value={amount}
                         onChange={(e) => {
@@ -762,12 +853,19 @@ export function WithdrawPanel({
                           setFeedback(null);
                         }}
                         placeholder={
-                          activeAccount
-                            ? `Min ${minLimit.toLocaleString('en-PK')}~Max ${maxLimit.toLocaleString('en-PK')}`
-                            : 'Add a withdrawal account before withdrawing'
+                          !activeAccount
+                            ? 'Add a withdrawal account before withdrawing'
+                            : isCryptoSelected
+                            ? 'Min $1 ~ Max $1,000 USD'
+                            : `Min ${minLimit.toLocaleString('en-PK')}~Max ${maxLimit.toLocaleString('en-PK')}`
                         }
                         className="w-full bg-transparent font-mono text-sm sm:text-base font-bold text-white placeholder:text-neutral-500 placeholder:font-normal focus:outline-none disabled:cursor-not-allowed tabular-nums"
                       />
+                      {isCryptoSelected && isAmountValid && (
+                        <span className="text-xs font-mono text-[#26A17B] font-bold whitespace-nowrap shrink-0">
+                          ≈ Rs {parsedPkrWithdraw.toLocaleString('en-PK')}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -882,7 +980,10 @@ export function WithdrawPanel({
                   [
                     { method: 'JazzCash', label: 'JazzCash' },
                     { method: 'EasyPaisa', label: 'Easypaisa' },
+                    { method: 'SadaPay', label: 'SadaPay' },
+                    { method: 'NayaPay', label: 'NayaPay' },
                     { method: 'Bank Transfer', label: 'Bank Transfer' },
+                    { method: 'Crypto', label: 'Crypto ($1–$1,000 USD)' },
                   ] as { method: ReceivingMethod; label: string }[]
                 ).map((row) => {
                   const count = countByMethod(row.method);
@@ -1139,19 +1240,23 @@ export function WithdrawPanel({
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {(['JazzCash', 'EasyPaisa', 'Bank Transfer'] as ReceivingMethod[]).map((m) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {(['JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Bank Transfer', 'Crypto'] as ReceivingMethod[]).map((m) => (
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setDraftMethod(m)}
-                  className={`h-9 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap ${
+                  onClick={() => {
+                    setDraftMethod(m);
+                    if (m === 'Crypto') setDraftBank(CRYPTO_NETWORKS[0]);
+                    else if (m === 'Bank Transfer') setDraftBank(PAKISTAN_BANKS[0]);
+                  }}
+                  className={`h-9 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap px-2 ${
                     draftMethod === m
                       ? 'bg-[#282830] border-white text-white'
                       : 'bg-[#121214] border-[#2C2C32] text-neutral-400'
                   }`}
                 >
-                  {m === 'Bank Transfer' ? 'Bank' : m === 'EasyPaisa' ? 'Easypaisa' : 'JazzCash'}
+                  {m === 'Bank Transfer' ? 'Bank' : m === 'EasyPaisa' ? 'Easypaisa' : m === 'Crypto' ? 'Crypto ($)' : m}
                 </button>
               ))}
             </div>
@@ -1175,33 +1280,58 @@ export function WithdrawPanel({
               </div>
             )}
 
+            {draftMethod === 'Crypto' && (
+              <div>
+                <label className="block text-xs font-medium text-neutral-300 mb-1.5">
+                  Crypto Network *
+                </label>
+                <select
+                  value={draftBank}
+                  onChange={(e) => setDraftBank(e.target.value)}
+                  className="w-full h-11 px-3 rounded-lg bg-[#121214] border border-[#36363E] text-sm text-white focus:outline-none focus:border-[#26A17B]"
+                >
+                  {CRYPTO_NETWORKS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                Account Holder Name *
+                {draftMethod === 'Crypto' ? 'Wallet Label / Owner Name *' : 'Account Holder Name *'}
               </label>
               <input
                 type="text"
                 required
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
-                placeholder="e.g. Ali Hassan"
+                placeholder={draftMethod === 'Crypto' ? 'e.g. Binance USDT' : 'e.g. Ali Hassan'}
                 className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#36363E] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                {draftMethod === 'Bank Transfer'
+                {draftMethod === 'Crypto'
+                  ? 'Wallet Address / Binance Pay ID *'
+                  : draftMethod === 'Bank Transfer'
                   ? 'Account Number / IBAN *'
-                  : `${draftMethod === 'EasyPaisa' ? 'Easypaisa' : 'JazzCash'} Number *`}
+                  : `${draftMethod === 'EasyPaisa' ? 'Easypaisa' : draftMethod} Number *`}
               </label>
               <input
-                type={draftMethod === 'Bank Transfer' ? 'text' : 'tel'}
+                type={draftMethod === 'Bank Transfer' || draftMethod === 'Crypto' ? 'text' : 'tel'}
                 required
                 value={draftNumber}
                 onChange={(e) => setDraftNumber(e.target.value)}
                 placeholder={
-                  draftMethod === 'Bank Transfer' ? 'PK00MEZN0000000000000000' : '03001234567'
+                  draftMethod === 'Crypto'
+                    ? 'T... / 0x... / Pay ID'
+                    : draftMethod === 'Bank Transfer'
+                    ? 'PK00MEZN0000000000000000'
+                    : '03001234567'
                 }
                 className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#36363E] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
               />

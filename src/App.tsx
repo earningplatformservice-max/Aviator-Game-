@@ -31,6 +31,31 @@ import { SevenUpDownGame } from './components/SevenUpDownGame';
 import { ChickenRoadGame } from './components/ChickenRoadGame';
 import { FortuneGemsGame } from './components/FortuneGemsGame';
 import { LiveSportsArena } from './components/LiveSportsArena';
+import { MinesGame } from './components/arcade/MinesGame';
+import { PlinkoGame } from './components/arcade/PlinkoGame';
+import { TowerGame } from './components/arcade/TowerGame';
+import { AndarBaharGame, DragonTigerGame, HiLoGame } from './components/arcade/CardTableGames';
+import { ClassicDiceGame, CoinFlipGame, LimboGame, LuckyWheelGame } from './components/arcade/InstantGames';
+import {
+  BaccaratGame,
+  BlackjackGame,
+  RedDogGame,
+  RoyalPokerGame,
+  TeenPattiGame,
+} from './components/trending/TrendingCardTables';
+import {
+  Fortune54WheelGame,
+  GoalStrikeGame,
+  OlympusSlotsGame,
+  SicBoGame,
+} from './components/trending/TrendingStageGames';
+import {
+  ColorPredictionGame,
+  CrashBalloonGame,
+  GoldScratchGame,
+  KenoGame,
+  VaultHeistGame,
+} from './components/trending/TrendingInstantGames';
 import { GameControlDashboard } from './components/GameControlDashboard';
 import { PlaneFlybyIntro } from './components/PlaneFlybyIntro';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -38,7 +63,10 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { apiRequest, getStoredToken, setStoredToken } from './lib/api';
 import { getAvatarSrc } from './lib/avatars';
 import { soundEngine } from './lib/sound';
+import { UltraGameRouter } from './components/ultra/UltraGameRouter';
+import { ULTRA_GAME_ID_LIST } from './components/ultra/ultraCatalog';
 import {
+  ArcadeGameId,
   CrashGameId,
   LiveFlightSnapshot,
   LiveSportMatchState,
@@ -46,6 +74,8 @@ import {
   PublicSettings,
   PublicUser,
   SupportMessage,
+  TrendingGameId,
+  UltraGameId,
   WalletTransaction,
 } from './types';
 
@@ -62,6 +92,9 @@ type AppView =
   | 'chicken_road'
   | 'fortune_gems'
   | 'live_sports'
+  | ArcadeGameId
+  | TrendingGameId
+  | UltraGameId
   | 'wallet'
   | 'profile'
   | 'admin'
@@ -80,10 +113,20 @@ const DEFAULT_SETTINGS: PublicSettings = {
   easyPaisaName: '',
   easyPaisaNumber: '',
   easyPaisaQrUrl: '',
+  sadaPayName: '',
+  sadaPayNumber: '',
+  sadaPayQrUrl: '',
+  nayaPayName: '',
+  nayaPayNumber: '',
+  nayaPayQrUrl: '',
   bankName: '',
   bankAccountName: '',
   bankAccountNumber: '',
   bankQrUrl: '',
+  cryptoNetwork: 'USDT TRC20',
+  cryptoWalletAddress: '',
+  cryptoQrUrl: '',
+  cryptoUsdRate: 280,
   siteLocked: false,
   siteLockMessage: '',
   allowRegistrations: true,
@@ -800,6 +843,182 @@ export default function App() {
           />
         )}
 
+        {view === 'mines' && (
+          <MinesGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'plinko' && (
+          <PlinkoGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'tower' && (
+          <TowerGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'dragon_tiger' && (
+          <DragonTigerGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'andar_bahar' && (
+          <AndarBaharGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'hilo' && (
+          <HiLoGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'limbo' && (
+          <LimboGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'dice' && (
+          <ClassicDiceGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'coin_flip' && (
+          <CoinFlipGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'lucky_wheel' && (
+          <LuckyWheelGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'olympus_slots' && (
+          <OlympusSlotsGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'baccarat' && (
+          <BaccaratGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'blackjack' && (
+          <BlackjackGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'sic_bo' && (
+          <SicBoGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'teen_patti' && (
+          <TeenPattiGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'goal_strike' && (
+          <GoalStrikeGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'color_prediction' && (
+          <ColorPredictionGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'balloon_pop' && (
+          <CrashBalloonGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'fortune_54' && (
+          <Fortune54WheelGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'keno' && (
+          <KenoGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'royal_poker' && (
+          <RoyalPokerGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'scratch_card' && (
+          <GoldScratchGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'vault_heist' && (
+          <VaultHeistGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {view === 'red_dog' && (
+          <RedDogGame
+            balance={user.balance}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+        {(ULTRA_GAME_ID_LIST as string[]).includes(view) && (
+          <UltraGameRouter
+            gameId={view as UltraGameId}
+            onBalanceChange={(b) => setUser((prev) => (prev ? { ...prev, balance: b } : prev))}
+            onBack={openHomeLobby}
+          />
+        )}
+
         {view === 'game_control' && user.role === 'admin' && (
           <GameControlDashboard
             flight={flight}
@@ -1115,6 +1334,31 @@ export default function App() {
         view !== 'chicken_road' &&
         view !== 'fortune_gems' &&
         view !== 'live_sports' &&
+        view !== 'mines' &&
+        view !== 'plinko' &&
+        view !== 'tower' &&
+        view !== 'dragon_tiger' &&
+        view !== 'andar_bahar' &&
+        view !== 'hilo' &&
+        view !== 'limbo' &&
+        view !== 'dice' &&
+        view !== 'coin_flip' &&
+        view !== 'lucky_wheel' &&
+        view !== 'olympus_slots' &&
+        view !== 'baccarat' &&
+        view !== 'blackjack' &&
+        view !== 'sic_bo' &&
+        view !== 'teen_patti' &&
+        view !== 'goal_strike' &&
+        view !== 'color_prediction' &&
+        view !== 'balloon_pop' &&
+        view !== 'fortune_54' &&
+        view !== 'keno' &&
+        view !== 'royal_poker' &&
+        view !== 'scratch_card' &&
+        view !== 'vault_heist' &&
+        view !== 'red_dog' &&
+        !(ULTRA_GAME_ID_LIST as string[]).includes(view) &&
         view !== 'profile' && (
           <button
             type="button"

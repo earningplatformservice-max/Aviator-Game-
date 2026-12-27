@@ -1,24 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  Building2,
   Check,
   CheckCircle2,
   Copy,
   Download,
   History,
-  ImagePlus,
   QrCode,
   RefreshCw,
   Smartphone,
-  Trash2,
   ZoomIn,
 } from 'lucide-react';
 import { apiRequest, formatPKR } from '../lib/api';
-import { readAndCompressImage } from '../lib/imageUpload';
 import { PublicSettings, PublicUser, WalletTransaction } from '../types';
-import { ImageLightbox, ProofThumbnailButton } from './ProofImageModal';
+import { ImageLightbox } from './ProofImageModal';
 import { WithdrawPanel } from './WithdrawPanel';
 
 interface WalletViewProps {
@@ -31,8 +27,8 @@ interface WalletViewProps {
   onOpenSupport?: () => void;
 }
 
-type PaymentMethod = 'QR Code' | 'JazzCash' | 'EasyPaisa' | 'Bank Transfer';
-type PaymentChannel = 'qr' | 'number' | 'proof';
+type PaymentMethod = 'QR Code' | 'JazzCash' | 'EasyPaisa' | 'SadaPay' | 'NayaPay' | 'Crypto';
+type PaymentChannel = 'qr' | 'number';
 type DepositStep = 'amount' | 'pay' | 'done';
 
 function PakistanFlagIcon() {
@@ -68,17 +64,34 @@ function MethodBadge({ id }: { id: PaymentMethod }) {
       </span>
     );
   }
-  if (id === 'EasyPaisa') {
+  if (id === 'SadaPay') {
     return (
-      <span className="w-9 h-9 rounded-lg bg-white text-[#00A859] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
-        <span className="text-[11px] tracking-tight">EP</span>
-        <span className="w-5 h-1 rounded-full bg-[#00A859] mt-0.5" />
+      <span className="w-9 h-9 rounded-lg bg-[#00D4A8] text-[#052B23] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[11px] tracking-tight">SP</span>
+        <span className="w-5 h-1 rounded-full bg-[#FF6B6B] mt-0.5" />
+      </span>
+    );
+  }
+  if (id === 'NayaPay') {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-[#FF6B00] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[11px] tracking-tight">NP</span>
+        <span className="w-5 h-1 rounded-full bg-white mt-0.5" />
+      </span>
+    );
+  }
+  if (id === 'Crypto') {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-[#26A17B] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+        <span className="text-[14px] leading-none">₮</span>
+        <span className="text-[7px] tracking-wider font-mono mt-0.5">USDT</span>
       </span>
     );
   }
   return (
-    <span className="w-9 h-9 rounded-lg bg-[#F5B942] text-[#1A1405] flex items-center justify-center shrink-0">
-      <Building2 className="w-5 h-5" />
+    <span className="w-9 h-9 rounded-lg bg-white text-[#00A859] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+      <span className="text-[11px] tracking-tight">EP</span>
+      <span className="w-5 h-1 rounded-full bg-[#00A859] mt-0.5" />
     </span>
   );
 }
@@ -87,13 +100,16 @@ const DEPOSIT_METHODS: { id: PaymentMethod; label: string }[] = [
   { id: 'QR Code', label: 'QR Wallet' },
   { id: 'JazzCash', label: 'JazzCash' },
   { id: 'EasyPaisa', label: 'Easypaisa' },
-  { id: 'Bank Transfer', label: 'BANK' },
+  { id: 'SadaPay', label: 'SadaPay' },
+  { id: 'NayaPay', label: 'NayaPay' },
+  { id: 'Crypto', label: 'Crypto ($)' },
 ];
+
+const CRYPTO_USD_PRESETS = [1, 5, 10, 25, 50, 100, 500, 1000];
 
 const CHANNELS: { id: PaymentChannel; label: string; hint: string }[] = [
   { id: 'qr', label: 'QR Scan', hint: 'Scan & pay' },
   { id: 'number', label: 'Account No.', hint: 'Copy number' },
-  { id: 'proof', label: 'Fast Proof', hint: 'Send picture' },
 ];
 
 const BASE_PRESETS = [100, 150, 500, 1000, 3000, 5000, 10000, 25000, 30000, 50000, 100000];
@@ -116,18 +132,13 @@ export function WalletView({
   const [showMobileHistory, setShowMobileHistory] = useState(false);
   const [refreshingBalance, setRefreshingBalance] = useState(false);
 
-  // Payment proof fields (Step 2 & Withdraw)
+  // Deposit sender fields (Step 2)
   const [accountName, setAccountName] = useState(user.name || '');
   const [accountNumber, setAccountNumber] = useState('');
   const [reference, setReference] = useState('');
-  const [proofDataUrl, setProofDataUrl] = useState<string | null>(null);
-  const [proofSizeLabel, setProofSizeLabel] = useState('');
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Post-submit confirmation
   const [lastSubmittedTx, setLastSubmittedTx] = useState<WalletTransaction | null>(null);
-  const [lastProofPreview, setLastProofPreview] = useState<string | null>(null);
 
   // Shared state
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -137,8 +148,14 @@ export function WalletView({
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
 
-  const presets = BASE_PRESETS.filter((p) => p >= minLimit && p <= maxLimit).slice(0, 8);
-  const limitText = `Rs ${minLimit.toLocaleString('en-PK')}~${maxLimit.toLocaleString('en-PK')}`;
+  const isCrypto = method === 'Crypto';
+  const cryptoRate = Number(settings.cryptoUsdRate) > 0 ? Number(settings.cryptoUsdRate) : 280;
+  const presets = isCrypto
+    ? CRYPTO_USD_PRESETS
+    : BASE_PRESETS.filter((p) => p >= minLimit && p <= maxLimit).slice(0, 8);
+  const limitText = isCrypto
+    ? '$1~$1,000 USD'
+    : `Rs ${minLimit.toLocaleString('en-PK')}~${maxLimit.toLocaleString('en-PK')}`;
 
   const loadTransactions = async () => {
     try {
@@ -209,33 +226,62 @@ export function WalletView({
           qrUrl: settings.jazzCashQrUrl || '',
           accentClass: 'text-rose-400',
         }
-      : method === 'Bank Transfer'
+      : method === 'SadaPay'
       ? {
-          title: settings.bankName || 'BANK',
-          subtitle: settings.bankAccountName || '',
-          number: settings.bankAccountNumber || '',
-          qrUrl: settings.bankQrUrl || '',
-          accentClass: 'text-[#F5B942]',
+          title: 'SadaPay',
+          subtitle: settings.sadaPayName || '',
+          number: settings.sadaPayNumber || '',
+          qrUrl: settings.sadaPayQrUrl || '',
+          accentClass: 'text-[#00D4A8]',
+        }
+      : method === 'NayaPay'
+      ? {
+          title: 'NayaPay',
+          subtitle: settings.nayaPayName || '',
+          number: settings.nayaPayNumber || '',
+          qrUrl: settings.nayaPayQrUrl || '',
+          accentClass: 'text-[#FF8A33]',
+        }
+      : method === 'Crypto'
+      ? {
+          title: `Crypto (${settings.cryptoNetwork || 'USDT TRC20'})`,
+          subtitle: settings.cryptoNetwork || 'USDT TRC20',
+          number: settings.cryptoWalletAddress || '',
+          qrUrl: settings.cryptoQrUrl || '',
+          accentClass: 'text-[#26A17B]',
         }
       : {
           title: 'QR Wallet',
           subtitle:
-            settings.bankAccountName || settings.jazzCashName || settings.easyPaisaName || '',
+            settings.jazzCashName ||
+            settings.easyPaisaName ||
+            settings.sadaPayName ||
+            settings.nayaPayName ||
+            '',
           number:
-            settings.bankAccountNumber ||
             settings.jazzCashNumber ||
             settings.easyPaisaNumber ||
+            settings.sadaPayNumber ||
+            settings.nayaPayNumber ||
             '',
-          qrUrl: settings.bankQrUrl || settings.jazzCashQrUrl || settings.easyPaisaQrUrl || '',
+          qrUrl:
+            settings.jazzCashQrUrl ||
+            settings.easyPaisaQrUrl ||
+            settings.sadaPayQrUrl ||
+            settings.nayaPayQrUrl ||
+            settings.bankQrUrl ||
+            '',
           accentClass: 'text-sky-400',
         };
 
   const parsedAmount = Number(amount);
+  const parsedPkrEquivalent = isCrypto ? Math.round(parsedAmount * cryptoRate * 100) / 100 : parsedAmount;
   const isAmountValid =
     amount.trim() !== '' &&
     Number.isFinite(parsedAmount) &&
-    parsedAmount >= minLimit &&
-    parsedAmount <= maxLimit;
+    (isCrypto
+      ? parsedAmount >= 1 && parsedAmount <= 1000
+      : parsedAmount >= minLimit && parsedAmount <= maxLimit);
 
   const handleHeaderBack = () => {
     if (mode === 'deposit' && depositStep === 'pay') {
@@ -255,31 +301,13 @@ export function WalletView({
     if (!isAmountValid) {
       setFeedback({
         kind: 'err',
-        text: `Please enter an amount between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
+        text: isCrypto
+          ? 'Crypto deposit limit is $1 to $1,000 USD.'
+          : `Please enter an amount between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
       });
       return;
     }
     setDepositStep('pay');
-  };
-
-  const handlePickScreenshot = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setFeedback(null);
-    setUploadingImage(true);
-    try {
-      const { dataUrl, sizeLabel } = await readAndCompressImage(file, 1280, false);
-      setProofDataUrl(dataUrl);
-      setProofSizeLabel(sizeLabel);
-    } catch (err) {
-      setFeedback({
-        kind: 'err',
-        text: err instanceof Error ? err.message : 'Could not load screenshot.',
-      });
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
   };
 
   const handleSubmitDeposit = async (e: React.FormEvent) => {
@@ -289,23 +317,23 @@ export function WalletView({
     if (!isAmountValid) {
       setFeedback({
         kind: 'err',
-        text: `Amount must be between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
+        text: isCrypto
+          ? 'Crypto deposit limit is $1 to $1,000 USD.'
+          : `Amount must be between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
       });
       return;
     }
     if (!accountName.trim() || accountName.trim().length < 2) {
-      setFeedback({ kind: 'err', text: 'Enter the account holder name you paid from.' });
+      setFeedback({ kind: 'err', text: isCrypto ? 'Enter your wallet label or name.' : 'Enter the account holder name you paid from.' });
       return;
     }
-    if (!accountNumber.trim() || accountNumber.replace(/\D/g, '').length < 8) {
+    if (isCrypto) {
+      if (!accountNumber.trim() || accountNumber.replace(/[^a-zA-Z0-9]/g, '').length < 6) {
+        setFeedback({ kind: 'err', text: 'Enter your sender crypto wallet address or Pay ID.' });
+        return;
+      }
+    } else if (!accountNumber.trim() || accountNumber.replace(/\D/g, '').length < 8) {
       setFeedback({ kind: 'err', text: 'Enter a valid account / mobile number.' });
-      return;
-    }
-    if (!proofDataUrl) {
-      setFeedback({
-        kind: 'err',
-        text: 'Please upload your payment screenshot before submitting.',
-      });
       return;
     }
 
@@ -318,12 +346,12 @@ export function WalletView({
       }>('/api/wallet/deposit', {
         method: 'POST',
         body: JSON.stringify({
-          amount: parsedAmount,
+          amount: parsedPkrEquivalent,
+          usdAmount: isCrypto ? parsedAmount : undefined,
           method,
           accountName: accountName.trim(),
           accountNumber: accountNumber.trim(),
           reference: reference.trim(),
-          proofImage: proofDataUrl,
         }),
       });
       onBalanceUpdate(res.balance, res.user);
@@ -332,10 +360,7 @@ export function WalletView({
         ...prev.filter((t) => t.id !== res.transaction.id),
       ]);
       setLastSubmittedTx(res.transaction);
-      setLastProofPreview(proofDataUrl);
       setReference('');
-      setProofDataUrl(null);
-      setProofSizeLabel('');
       setDepositStep('done');
     } catch (err) {
       setFeedback({
@@ -352,7 +377,6 @@ export function WalletView({
     setAmount('');
     setDepositStep('amount');
     setLastSubmittedTx(null);
-    setLastProofPreview(null);
   };
 
   const historyList = (
@@ -378,13 +402,6 @@ export function WalletView({
           {transactions.map((tx) => (
             <div key={tx.id} className="py-3 flex items-start justify-between gap-3 text-sm">
               <div className="flex items-start gap-2.5 min-w-0">
-                {tx.hasProof && (
-                  <ProofThumbnailButton
-                    txId={tx.id}
-                    label={`${tx.method} · ${formatPKR(tx.amount)}`}
-                    onOpen={(src, title) => setLightbox({ src, title })}
-                  />
-                )}
                 <div className="min-w-0">
                   <div className="font-semibold text-white flex items-center gap-1.5 text-xs sm:text-sm">
                     <span className="capitalize">{tx.type}</span>
@@ -556,10 +573,10 @@ export function WalletView({
           {/* ===================================================== */}
           {mode === 'deposit' && depositStep === 'amount' && (
             <div className="space-y-4">
-              {/* Payment Method 2x2 Grid */}
+              {/* Payment Method Grid (QR Wallet, JazzCash, Easypaisa, SadaPay, NayaPay) */}
               <div className="space-y-2.5">
                 <h2 className="text-sm font-bold text-white">Payment method</h2>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {DEPOSIT_METHODS.map((m) => {
                     const active = method === m.id;
                     return (
@@ -584,8 +601,8 @@ export function WalletView({
                 </div>
               </div>
 
-              {/* 3 Horizontal Channel Sub-Cards */}
-              <div className="grid grid-cols-3 gap-2">
+              {/* Horizontal Channel Sub-Cards */}
+              <div className="grid grid-cols-2 gap-2">
                 {CHANNELS.map((ch) => {
                   const active = channel === ch.id;
                   return (
@@ -620,11 +637,13 @@ export function WalletView({
                     Deposit amount
                   </label>
                   <div className="flex-1 rounded-md border border-[#6E5622] bg-[#241E11] px-2.5 py-1.5 text-[11px] text-[#E6C775] leading-snug">
-                    Send payment via QR or account number, then upload your screenshot proof.
+                    {isCrypto
+                      ? `Crypto limit: $1 to $1,000 USD · Live rate $1 = Rs ${cryptoRate}`
+                      : 'Send payment via QR or account number, then enter your sender details and TID.'}
                   </div>
                 </div>
 
-                {/* Rs Amount Input Box */}
+                {/* Amount Input Box (USD for Crypto, PKR for local wallets) */}
                 <div
                   className={`h-13 rounded-lg border px-3.5 flex items-center gap-2.5 transition-colors ${
                     isAmountValid
@@ -632,21 +651,33 @@ export function WalletView({
                       : 'bg-[#22191A] border-[#7D3A3A]'
                   }`}
                 >
-                  <span className="text-sm font-bold text-white shrink-0">Rs</span>
+                  <span className="text-sm font-bold text-white shrink-0">
+                    {isCrypto ? '$' : 'Rs'}
+                  </span>
                   <input
                     id="deposit-amount-input"
                     type="number"
-                    inputMode="numeric"
-                    min={minLimit}
-                    max={maxLimit}
+                    inputMode="decimal"
+                    step={isCrypto ? '0.01' : '1'}
+                    min={isCrypto ? 1 : minLimit}
+                    max={isCrypto ? 1000 : maxLimit}
                     value={amount}
                     onChange={(e) => {
                       setAmount(e.target.value);
                       setFeedback(null);
                     }}
-                    placeholder={`Min ${minLimit.toLocaleString('en-PK')}~Max ${maxLimit.toLocaleString('en-PK')}`}
+                    placeholder={
+                      isCrypto
+                        ? 'Min $1 ~ Max $1,000 USD'
+                        : `Min ${minLimit.toLocaleString('en-PK')}~Max ${maxLimit.toLocaleString('en-PK')}`
+                    }
                     className="w-full bg-transparent font-mono text-base font-bold text-white placeholder:text-neutral-500 placeholder:font-normal focus:outline-none tabular-nums"
                   />
+                  {isCrypto && isAmountValid && (
+                    <span className="text-xs font-mono text-[#26A17B] font-bold whitespace-nowrap shrink-0">
+                      ≈ Rs {parsedPkrEquivalent.toLocaleString('en-PK')}
+                    </span>
+                  )}
                 </div>
 
                 {/* 4x2 Quick Amount Grid */}
@@ -668,10 +699,10 @@ export function WalletView({
                         }`}
                       >
                         <span className="font-mono text-sm font-bold tabular-nums leading-tight">
-                          {p.toLocaleString('en-PK')}
+                          {isCrypto ? `$${p}` : p.toLocaleString('en-PK')}
                         </span>
                         <span className="font-mono text-[10px] text-[#F5B942] mt-0.5 leading-tight">
-                          PKR
+                          {isCrypto ? 'USD' : 'PKR'}
                         </span>
                       </button>
                     );
@@ -714,7 +745,9 @@ export function WalletView({
                       {activeAccount.title} · {CHANNELS.find((c) => c.id === channel)?.label}
                     </div>
                     <div className="font-mono text-lg font-bold text-[#F5B942] tabular-nums">
-                      Rs {parsedAmount.toLocaleString('en-PK')}
+                      {isCrypto
+                        ? `$${parsedAmount.toFixed(2)} USD (≈ Rs ${parsedPkrEquivalent.toLocaleString('en-PK')})`
+                        : `Rs ${parsedAmount.toLocaleString('en-PK')}`}
                     </div>
                   </div>
                 </div>
@@ -733,7 +766,9 @@ export function WalletView({
               {/* Admin Receiving QR & Account Details */}
               <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-4">
                 <div className="text-xs font-bold text-[#F5B942]">
-                  Step 2: Send Rs {parsedAmount.toLocaleString('en-PK')} to {activeAccount.title}
+                  {isCrypto
+                    ? `Step 2: Send $${parsedAmount.toFixed(2)} USD to ${activeAccount.title}`
+                    : `Step 2: Send Rs ${parsedAmount.toLocaleString('en-PK')} to ${activeAccount.title}`}
                 </div>
 
                 {activeAccount.qrUrl ? (
@@ -865,27 +900,27 @@ export function WalletView({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      Your Account Name *
+                      {isCrypto ? 'Your Wallet Label / Name *' : 'Your Account Name *'}
                     </label>
                     <input
                       type="text"
                       required
                       value={accountName}
                       onChange={(e) => setAccountName(e.target.value)}
-                      placeholder="e.g. Ali Hassan"
+                      placeholder={isCrypto ? 'e.g. Binance Wallet' : 'e.g. Ali Hassan'}
                       className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      Your Account Number *
+                      {isCrypto ? 'Sender Wallet Address / Pay ID *' : 'Your Account Number *'}
                     </label>
                     <input
-                      type="tel"
+                      type={isCrypto ? 'text' : 'tel'}
                       required
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
-                      placeholder="03001234567"
+                      placeholder={isCrypto ? 'T... / 0x... / Pay ID' : '03001234567'}
                       className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
                     />
                   </div>
@@ -893,92 +928,15 @@ export function WalletView({
 
                 <div>
                   <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                    Transaction ID / TID (optional)
+                    {isCrypto ? 'TxID / Transaction Hash (optional)' : 'Transaction ID / TID (optional)'}
                   </label>
                   <input
                     type="text"
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
-                    placeholder="e.g. 0987654321"
+                    placeholder={isCrypto ? 'e.g. 8f2a...b9c1' : 'e.g. 0987654321'}
                     className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                    Payment Screenshot (Picture) *
-                  </label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handlePickScreenshot}
-                    className="hidden"
-                  />
-                  {!proofDataUrl ? (
-                    <button
-                      type="button"
-                      disabled={uploadingImage}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="w-full min-h-[108px] rounded-xl border border-dashed border-[#44444E] hover:border-[#F5B942] bg-[#121214] px-4 py-4 flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer"
-                    >
-                      <ImagePlus className="w-6 h-6 text-[#F5B942]" />
-                      <div>
-                        <div className="text-sm font-semibold text-white">
-                          {uploadingImage ? 'Preparing screenshot...' : 'Upload Payment Screenshot'}
-                        </div>
-                        <div className="text-[11px] text-neutral-400 mt-0.5">
-                          PNG, JPG, or WebP from gallery (max 10 MB)
-                        </div>
-                      </div>
-                    </button>
-                  ) : (
-                    <div className="rounded-xl bg-[#121214] border border-[#F5B942]/50 p-3 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLightbox({ src: proofDataUrl, title: 'Your Payment Screenshot' })
-                        }
-                        className="shrink-0 rounded-lg overflow-hidden border border-white/15 cursor-pointer"
-                      >
-                        <img
-                          src={proofDataUrl}
-                          alt="Payment proof preview"
-                          className="w-16 h-16 object-cover"
-                        />
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-[#F5B942] flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5" />
-                          Screenshot Attached
-                        </div>
-                        <div className="text-[11px] text-neutral-400 mt-0.5">
-                          Size: {proofSizeLabel}
-                        </div>
-                        <div className="mt-2 flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="text-xs font-semibold text-white underline underline-offset-4 hover:text-[#F5B942] cursor-pointer"
-                          >
-                            Change
-                          </button>
-                          <span aria-hidden="true" className="text-neutral-600">·</span>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProofDataUrl(null);
-                              setProofSizeLabel('');
-                            }}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -996,11 +954,13 @@ export function WalletView({
 
               <button
                 type="submit"
-                disabled={submitting || uploadingImage}
+                disabled={submitting}
                 className="w-full h-12 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#E29B1A] hover:brightness-110 disabled:opacity-60 text-[#111214] font-display font-bold text-sm cursor-pointer transition-all"
               >
                 {submitting
                   ? 'Submitting Request...'
+                  : isCrypto
+                  ? `Submit Deposit · $${parsedAmount.toFixed(2)} USD`
                   : `Submit Deposit Request · Rs ${parsedAmount.toLocaleString('en-PK')}`}
               </button>
             </form>
@@ -1023,7 +983,7 @@ export function WalletView({
                 <p className="text-xs text-neutral-400 max-w-sm mx-auto">
                   {lastSubmittedTx.status === 'approved'
                     ? `Rs ${lastSubmittedTx.amount.toLocaleString('en-PK')} has been added to your game balance.`
-                    : 'Your payment details and screenshot have been sent to Admin. Balance updates automatically once accepted.'}
+                    : 'Your payment details and TID have been sent to Admin. Balance updates automatically once accepted.'}
                 </p>
               </div>
 
@@ -1065,27 +1025,6 @@ export function WalletView({
                       : lastSubmittedTx.status}
                   </span>
                 </div>
-                {lastProofPreview && (
-                  <div className="pt-2 border-t border-[#28282E] flex items-center justify-between">
-                    <span className="text-neutral-400">Screenshot Proof</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox({
-                          src: lastProofPreview,
-                          title: 'Submitted Payment Screenshot',
-                        })
-                      }
-                      className="rounded-lg overflow-hidden border border-white/15 cursor-pointer"
-                    >
-                      <img
-                        src={lastProofPreview}
-                        alt="Submitted proof"
-                        className="w-12 h-12 object-cover"
-                      />
-                    </button>
-                  </div>
-                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

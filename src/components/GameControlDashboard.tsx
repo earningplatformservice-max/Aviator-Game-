@@ -16,6 +16,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiRequest, formatPKR } from '../lib/api';
+import { ArcadeControlSection } from './arcade/ArcadeControlSection';
+import { TrendingControlSection } from './trending/TrendingControlSection';
+import { UltraControlSection } from './ultra/UltraControlSection';
 import {
   AllGamesControlConfig,
   ChickenRoadForcedOutcome,
@@ -1874,6 +1877,10 @@ export function GameControlDashboard({
           </div>
         </div>
       )}
+
+      <ArcadeControlSection />
+      <TrendingControlSection />
+      <UltraControlSection />
     </div>
   );
 }
