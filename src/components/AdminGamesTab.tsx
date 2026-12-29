@@ -9,6 +9,7 @@ import {
   Gamepad2,
   ImagePlus,
   Plus,
+  Search,
   Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
@@ -37,6 +38,8 @@ export function AdminGamesTab({ onFlash }: AdminGamesTabProps) {
   const [coverSize, setCoverSize] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const loadGames = async () => {
@@ -115,16 +118,19 @@ export function AdminGamesTab({ onFlash }: AdminGamesTabProps) {
     }
   };
 
-  const handleDelete = async (gameId: string) => {
+  const handleDelete = async (game: LobbyGame) => {
+    setDeletingId(game.id);
     try {
-      const res = await apiRequest<{ games: LobbyGame[] }>(`/api/admin/games/${gameId}`, {
+      const res = await apiRequest<{ games: LobbyGame[] }>(`/api/admin/games/${game.id}`, {
         method: 'DELETE',
       });
       setGames(res.games);
       setConfirmDeleteId(null);
-      onFlash('ok', 'Game removed from Home lobby.');
+      onFlash('ok', `"${game.title}" permanently deleted from website.`);
     } catch (err) {
       onFlash('err', err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -336,18 +342,40 @@ export function AdminGamesTab({ onFlash }: AdminGamesTabProps) {
 
       {/* Current Catalog */}
       <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-[#2A2C30]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#2A2C30]">
           <h3 className="font-display text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <Gamepad2 className="w-4 h-4 text-[#F5B942]" />
             Home Lobby Games ({games.length})
           </h3>
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search game to edit or delete..."
+              className="w-full h-9 pl-8 pr-3 rounded-lg bg-[#111214] border border-[#2A2C30] text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
+            />
+          </div>
         </div>
 
         {loading ? (
           <p className="text-xs text-neutral-400 py-6 text-center">Loading games...</p>
         ) : (
           <div className="divide-y divide-[#2A2C30]">
-            {games.map((g, idx) => (
+            {games
+              .map((g, realIdx) => ({ g, realIdx }))
+              .filter(({ g }) => {
+                const q = searchQuery.trim().toLowerCase();
+                if (!q) return true;
+                return (
+                  g.title.toLowerCase().includes(q) ||
+                  g.category.toLowerCase().includes(q) ||
+                  g.provider.toLowerCase().includes(q) ||
+                  g.launchType.toLowerCase().includes(q)
+                );
+              })
+              .map(({ g, realIdx: idx }) => (
               <div
                 key={g.id}
                 className="py-3 flex flex-wrap items-center justify-between gap-3"
@@ -444,70 +472,36 @@ export function AdminGamesTab({ onFlash }: AdminGamesTabProps) {
                     {g.enabled ? 'Visible' : 'Hidden'}
                   </button>
 
-                  {![
-                    'game-aviator-main',
-                    'game-aviator-x-main',
-                    'game-rocket-main',
-                    'game-garuda-main',
-                    'game-money-coming-main',
-                    'game-super-ace-main',
-                    'game-roulette-main',
-                    'game-up-down-main',
-                    'game-chicken-road-main',
-                    'game-fortune-gems-main',
-                    'game-live-sports-main',
-                    'game-mines-main',
-                    'game-plinko-main',
-                    'game-dragon-tiger-main',
-                    'game-andar-bahar-main',
-                    'game-tower-main',
-                    'game-lucky-wheel-main',
-                    'game-hilo-main',
-                    'game-limbo-main',
-                    'game-dice-main',
-                    'game-coin-flip-main',
-                    'game-olympus-slots-main',
-                    'game-baccarat-main',
-                    'game-blackjack-main',
-                    'game-sic-bo-main',
-                    'game-teen-patti-main',
-                    'game-goal-strike-main',
-                    'game-color-prediction-main',
-                    'game-balloon-pop-main',
-                    'game-fortune-54-main',
-                    'game-keno-main',
-                    'game-royal-poker-main',
-                    'game-scratch-card-main',
-                    'game-vault-heist-main',
-                    'game-red-dog-main',
-                  ].includes(g.id) && (
-                    confirmDeleteId === g.id ? (
-                      <div className="flex items-center gap-1.5 text-xs">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(g.id)}
-                          className="text-rose-400 font-bold cursor-pointer"
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="text-neutral-400 cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
+                  {confirmDeleteId === g.id ? (
+                    <div className="flex items-center gap-1.5 text-xs">
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteId(g.id)}
-                        aria-label={`Delete ${g.title}`}
-                        className="w-8 h-8 rounded-lg bg-[#26272B] hover:bg-[#E5092F]/25 flex items-center justify-center text-neutral-300 hover:text-rose-300 cursor-pointer"
+                        disabled={deletingId === g.id}
+                        onClick={() => handleDelete(g)}
+                        className="h-8 px-2.5 rounded-lg bg-[#E5092F] hover:bg-[#C8082A] disabled:opacity-60 text-white font-bold cursor-pointer whitespace-nowrap"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deletingId === g.id ? 'Deleting...' : 'Delete Permanently'}
                       </button>
-                    )
+                      <button
+                        type="button"
+                        disabled={deletingId === g.id}
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="h-8 px-2 rounded-lg bg-[#26272B] hover:bg-[#32343A] text-neutral-300 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(g.id)}
+                      title={`Permanently delete ${g.title}`}
+                      aria-label={`Delete ${g.title}`}
+                      className="h-8 px-2.5 rounded-lg bg-[#26272B] hover:bg-[#E5092F]/25 border border-transparent hover:border-[#E5092F]/40 flex items-center gap-1 text-xs font-semibold text-neutral-300 hover:text-rose-300 cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Delete</span>
+                    </button>
                   )}
                 </div>
               </div>

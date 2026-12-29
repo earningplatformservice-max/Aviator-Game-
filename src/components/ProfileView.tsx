@@ -28,11 +28,17 @@ import {
   Users,
 } from 'lucide-react';
 import { apiRequest, formatPKR } from '../lib/api';
+import {
+  getReferralLevelInfo,
+  REFERRAL_LEVEL_TIERS,
+  REFERRAL_MIN_DEPOSIT_PKR,
+} from '../lib/bonuses';
 import { AVATAR_OPTIONS, getAvatarSrc } from '../lib/avatars';
 import { PWAInstallButton } from './PWAInstallButton';
 import {
   AvatarId,
   PublicUser,
+  ReferralSummary,
   SupportMessage,
   WalletTransaction,
 } from '../types';
@@ -171,6 +177,9 @@ export function ProfileView({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
+  const [referralSummary, setReferralSummary] = useState<ReferralSummary | null>(null);
+  const [loadingReferral, setLoadingReferral] = useState(false);
+
   // Security Center PIN form
   const [currentPin, setCurrentPin] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -236,6 +245,21 @@ export function ProfileView({
   useEffect(() => {
     if (section === 'help') {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+    if (section === 'invite') {
+      let active = true;
+      setLoadingReferral(true);
+      apiRequest<ReferralSummary>('/api/referral/summary')
+        .then((res) => {
+          if (active) setReferralSummary(res);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoadingReferral(false);
+        });
+      return () => {
+        active = false;
+      };
     }
   }, [messages, section]);
 
@@ -350,26 +374,48 @@ export function ProfileView({
     }
   };
 
+  const inviteShareMessage = `AeroPulse Aviator — Abhi Join Karein & Bonus Paayein!
+
+First Deposit Bonus (One-Time):
+• Rs 100 → +Rs 20
+• Rs 150 → +Rs 35
+• Rs 500 → +Rs 100
+• Rs 1,000 → +Rs 180
+• Rs 3,000 → +Rs 280
+• Rs 5,000 → +Rs 500
+• Rs 10,000 → +Rs 1,000
+• Rs 25,000 → +Rs 1,800
+
+Invite Friend Bonus (Level-Up):
+Apne doston ko link se invite karein aur pehle deposit (min Rs 600) par Rs 600 se Rs 1,500 tak bonus kamayein!
+
+• JazzCash, Easypaisa, SadaPay, NayaPay (QR) & Crypto
+• 24/7 online deposit & withdrawal
+
+Invite Code: ${user.inviteCode}
+Join Link: ${inviteUrl}`;
+
   const handleShareInvite = async () => {
-    const shareText = `Join me on Aviator! Use my invite code ${user.inviteCode}: ${inviteUrl}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Aviator Invite', text: shareText, url: inviteUrl });
+        await navigator.share({
+          title: 'AeroPulse Aviator — First Deposit & Invite Bonus',
+          text: inviteShareMessage,
+          url: inviteUrl,
+        });
         return;
       } catch {
         // fallback to copy
       }
     }
-    copyText('invite-url', inviteUrl);
+    copyText('invite-url', inviteShareMessage);
   };
 
   const deposits = transactions.filter((tItem) => tItem.type === 'deposit');
   const withdrawals = transactions.filter((tItem) => tItem.type === 'withdraw');
   const approvedWithdrawalsCount = withdrawals.filter((w) => w.status === 'approved').length;
 
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Join Aviator with my invite code ${user.inviteCode}: ${inviteUrl}`
-  )}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(inviteShareMessage)}`;
 
   const renderRecordsSubView = (defaultTab: 'deposits' | 'withdrawals') => {
     const activeTab = section === 'withdrawals' ? 'withdrawals' : defaultTab;
@@ -435,7 +481,7 @@ export function ProfileView({
                       {formatPKR(tx.amount)}
                     </div>
                     <div
-                      className={`text-[11px] capitalize font-semibold mt-0.5 ${
+                      className={`text-[11px] font-semibold mt-0.5 ${
                         tx.status === 'approved'
                           ? 'text-[#4ADE80]'
                           : tx.status === 'rejected'
@@ -443,7 +489,11 @@ export function ProfileView({
                           : 'text-[#F5B942]'
                       }`}
                     >
-                      {tx.status}
+                      {tx.status === 'approved'
+                        ? 'Successful'
+                        : tx.status === 'rejected'
+                        ? 'Failed'
+                        : 'Pending'}
                     </div>
                   </div>
                 </div>
@@ -610,13 +660,13 @@ export function ProfileView({
                 className="w-full min-h-[54px] px-3 flex items-center justify-between gap-3 border-b border-[#1E1E23] hover:bg-white/[0.03] transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <UserPlus className="w-5 h-5 text-white shrink-0" />
+                  <UserPlus className="w-5 h-5 text-[#4ADE80] shrink-0" />
                   <span className="text-sm font-medium text-white truncate">
-                    {t('Invite', 'Dost Invite')}
+                    {t('Share Friend · Invite', 'Dost Invite Bonus')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-mono text-[#F5B942]">{user.inviteCode}</span>
+                  <span className="text-xs font-mono text-[#4ADE80]">Rs 600+</span>
                   <ChevronRight className="w-4 h-4 text-neutral-500" />
                 </div>
               </button>
@@ -1071,62 +1121,224 @@ export function ProfileView({
                 </div>
               )}
 
-              {/* INVITE FRIENDS */}
-              {section === 'invite' && (
-                <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="text-xs text-neutral-400">Your Invite Code</div>
-                      <div className="font-mono text-2xl font-bold text-[#F5B942] tracking-wider">
-                        {user.inviteCode}
+              {/* SHARE FRIEND — LEVEL-UP INVITE BONUS */}
+              {section === 'invite' && (() => {
+                const qualified = referralSummary?.qualifiedCount ?? (user.referralQualifiedCount || 0);
+                const earned = referralSummary?.totalBonusEarned ?? (user.referralBonusEarned || 0);
+                const totalInvited = referralSummary?.totalInvited ?? 0;
+                const levelInfo = getReferralLevelInfo(qualified);
+                const minDep = referralSummary?.minDepositPkr ?? REFERRAL_MIN_DEPOSIT_PKR;
+                const friends = referralSummary?.friends ?? [];
+
+                return (
+                  <div className="space-y-4">
+                    {/* Level Banner */}
+                    <div className="rounded-xl bg-gradient-to-br from-[#1C241B] via-[#171A1D] to-[#1A1710] border border-[#4ADE80]/35 p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <div className="text-[11px] font-bold text-[#4ADE80] uppercase tracking-wider">
+                            {levelInfo.current.title} · Share Friend Bonus
+                          </div>
+                          <div className="font-display text-xl font-black text-white mt-0.5">
+                            Rs {levelInfo.current.rewardPerFriend.toLocaleString('en-PK')}{' '}
+                            <span className="text-xs font-medium text-neutral-300">per friend</span>
+                          </div>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-[#F5B942]/15 border border-[#F5B942]/40 font-mono text-[11px] font-bold text-[#F5B942] shrink-0">
+                          Lv.{levelInfo.current.level}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="h-2.5 rounded-full bg-black/40 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#4ADE80] to-[#F5B942] transition-all"
+                            style={{ width: `${levelInfo.progress}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-neutral-400 font-mono">
+                          <span>{qualified} qualified friends</span>
+                          <span>
+                            {levelInfo.isMax
+                              ? 'Max Level Unlocked'
+                              : `Next Lv.${levelInfo.next?.level}: ${levelInfo.target} friends (Rs ${levelInfo.next?.rewardPerFriend})`}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 3 Live Stat Boxes */}
+                      <div className="grid grid-cols-3 gap-2 pt-1">
+                        <div className="rounded-lg bg-black/35 border border-white/10 p-2.5 text-center">
+                          <div className="font-mono text-base font-black text-white">{totalInvited}</div>
+                          <div className="text-[10px] text-neutral-400">Joined</div>
+                        </div>
+                        <div className="rounded-lg bg-black/35 border border-white/10 p-2.5 text-center">
+                          <div className="font-mono text-base font-black text-[#4ADE80]">{qualified}</div>
+                          <div className="text-[10px] text-neutral-400">Qualified</div>
+                        </div>
+                        <div className="rounded-lg bg-black/35 border border-white/10 p-2.5 text-center">
+                          <div className="font-mono text-base font-black text-[#F5B942]">
+                            {earned.toLocaleString('en-PK')}
+                          </div>
+                          <div className="text-[10px] text-neutral-400">Earned (Rs)</div>
+                        </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => copyText('code', user.inviteCode)}
-                      className="h-9 px-3.5 rounded-lg bg-[#282830] hover:bg-[#34343E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      {copiedKey === 'code' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
-                          Copied
-                        </>
+
+                    {/* Invite Code & Share Link Card */}
+                    <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-3.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs text-neutral-400">Your Invite Code</div>
+                          <div className="font-mono text-2xl font-bold text-[#F5B942] tracking-wider">
+                            {user.inviteCode}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyText('code', user.inviteCode)}
+                          className="h-9 px-3.5 rounded-lg bg-[#282830] hover:bg-[#34343E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedKey === 'code' ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
+                              Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              Copy Code
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <input
+                        type="text"
+                        readOnly
+                        value={inviteUrl}
+                        className="w-full h-10 px-3 rounded-lg bg-[#121214] border border-[#2C2C32] font-mono text-xs text-neutral-300"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleShareInvite}
+                          className="h-10 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#E29B1A] text-[#111214] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          {copiedKey === 'invite-url' ? 'Copied' : 'Share Link'}
+                        </button>
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="h-10 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-[#052E16] text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                        >
+                          WhatsApp
+                        </a>
+                      </div>
+
+                      <div className="rounded-xl bg-[#121214] border border-[#2C2C32] p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-neutral-300">
+                            Share Message Preview
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => copyText('invite-msg', inviteShareMessage)}
+                            className="h-7 px-2.5 rounded-md bg-[#282830] hover:bg-[#34343E] text-[10px] font-bold text-white inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            {copiedKey === 'invite-msg' ? (
+                              <>
+                                <Check className="w-3 h-3 text-[#4ADE80]" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                Copy Message
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-neutral-300 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto">
+                          {inviteShareMessage}
+                        </p>
+                      </div>
+
+                      <p className="text-[11px] text-neutral-400 leading-relaxed pt-0.5">
+                        Bonus sirf tab milega jab aapka dost <strong className="text-white">aapke invite link se account banaye</strong> aur kam az kam <strong className="text-white">Rs {minDep}</strong> ka pehla Successful deposit kare. Direct signup ya dobara deposit par bonus nahi milega.
+                      </p>
+                    </div>
+
+                    {/* Level-Up Bonus Table */}
+                    <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-2.5">
+                      <div className="text-xs font-bold text-white">Level-Up Bonus Tiers</div>
+                      <div className="divide-y divide-[#28282E]">
+                        {REFERRAL_LEVEL_TIERS.map((tier) => {
+                          const isCurrent = tier.level === levelInfo.current.level;
+                          return (
+                            <div
+                              key={tier.level}
+                              className={`py-2 flex items-center justify-between text-xs ${
+                                isCurrent ? 'text-[#4ADE80] font-bold' : 'text-neutral-300'
+                              }`}
+                            >
+                              <span>
+                                {tier.title} ({tier.maxFriends ? `${tier.minFriends}–${tier.maxFriends}` : `${tier.minFriends}+`} friends)
+                              </span>
+                              <span className="font-mono text-[#F5B942]">
+                                Rs {tier.rewardPerFriend.toLocaleString('en-PK')} / friend
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Invited Friends List */}
+                    <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-2.5">
+                      <div className="text-xs font-bold text-white">
+                        Invited Friends ({friends.length})
+                      </div>
+                      {loadingReferral ? (
+                        <p className="text-xs text-neutral-400 text-center py-4">Loading...</p>
+                      ) : friends.length === 0 ? (
+                        <p className="text-xs text-neutral-500 text-center py-4">
+                          Abhi koi dost aapke link se join nahi hua.
+                        </p>
                       ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy Code
-                        </>
+                        <div className="divide-y divide-[#28282E]">
+                          {friends.map((f) => (
+                            <div key={f.id} className="py-2.5 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-xs font-semibold text-white truncate">{f.name}</div>
+                                <div className="text-[10px] text-neutral-500 font-mono">
+                                  Joined {new Date(f.joinedAt).toLocaleDateString()}
+                                </div>
+                              </div>
+                              {f.bonusPaid ? (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-[#4ADE80] shrink-0">
+                                  +Rs {f.bonusAmount} Paid
+                                </span>
+                              ) : f.hasDeposited ? (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">
+                                  Dep Rs {f.totalDeposited} (&lt;Rs {minDep})
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/15 text-[10px] font-semibold text-neutral-400 shrink-0">
+                                  Awaiting Deposit
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       )}
-                    </button>
+                    </div>
                   </div>
-
-                  <input
-                    type="text"
-                    readOnly
-                    value={inviteUrl}
-                    className="w-full h-10 px-3 rounded-lg bg-[#121214] border border-[#2C2C32] font-mono text-xs text-neutral-300"
-                  />
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleShareInvite}
-                      className="h-10 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#E29B1A] text-[#111214] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                      {copiedKey === 'invite-url' ? 'Link Copied' : 'Share Link'}
-                    </button>
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="h-10 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-[#052E16] text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                    >
-                      WhatsApp
-                    </a>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* FAQ */}
               {section === 'faq' && (

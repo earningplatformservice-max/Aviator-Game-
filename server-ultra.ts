@@ -221,7 +221,7 @@ interface AuthedUser {
 }
 
 interface AuthedReq extends Request {
-  user?: AuthedUser;
+  currentUser?: AuthedUser;
 }
 
 interface UltraRoutesDeps {
@@ -394,7 +394,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
       res.status(404).json({ error: 'Unknown game.' });
       return;
     }
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const controls = deps.getControls();
     const ctrl = controls[gameId] || createDefaultUltraControls()[gameId];
     res.json({
@@ -419,7 +419,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
       res.status(404).json({ error: 'Invalid crash game.' });
       return;
     }
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const ctrl = deps.getControls()[gameId];
     if (!ctrl?.enabled) {
       res.status(403).json({ error: 'This game is paused by Admin.' });
@@ -471,7 +471,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
 
   app.post('/api/ultra/:gameId/crash-cashout', deps.requireAuth, (req: Request, res: Response) => {
     const gameId = validateGame(String(req.params.gameId));
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const token = String(req.body?.token || '');
     const session = activeCrash.get(token);
     if (!session || session.userId !== user.id || session.gameId !== gameId || session.cashedOut) {
@@ -527,7 +527,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
 
   app.post('/api/ultra/:gameId/crash-finish', deps.requireAuth, (req: Request, res: Response) => {
     const gameId = validateGame(String(req.params.gameId));
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const token = String(req.body?.token || '');
     const session = activeCrash.get(token);
     if (!session || session.userId !== user.id || session.gameId !== gameId || session.cashedOut) {
@@ -562,7 +562,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
       res.status(404).json({ error: 'Invalid grid game.' });
       return;
     }
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const ctrl = deps.getControls()[gameId];
     if (!ctrl?.enabled) {
       res.status(403).json({ error: 'This game is paused by Admin.' });
@@ -625,7 +625,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
 
   app.post('/api/ultra/:gameId/grid-step', deps.requireAuth, (req: Request, res: Response) => {
     const gameId = validateGame(String(req.params.gameId));
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const token = String(req.body?.token || '');
     const tileIndex = Math.floor(Number(req.body?.tileIndex));
     const session = activeGrid.get(token);
@@ -733,7 +733,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
 
   app.post('/api/ultra/:gameId/grid-cashout', deps.requireAuth, (req: Request, res: Response) => {
     const gameId = validateGame(String(req.params.gameId));
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const token = String(req.body?.token || '');
     const session = activeGrid.get(token);
 
@@ -774,7 +774,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
       return;
     }
     const meta = ULTRA_GAME_META_MAP[gameId];
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const ctrl = deps.getControls()[gameId];
     if (!ctrl?.enabled) {
       res.status(403).json({ error: 'This game is currently paused by Admin.' });
@@ -1091,7 +1091,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
       res.status(404).json({ error: 'Unknown game.' });
       return;
     }
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const controls = deps.getControls();
     const current = controls[gameId] || createDefaultUltraControls()[gameId];
     const body = req.body || {};
@@ -1117,7 +1117,7 @@ export function registerUltraRoutes(app: Express, deps: UltraRoutesDeps): void {
   });
 
   app.post('/api/admin/ultra/bulk-control', deps.requireAdmin, (req: Request, res: Response) => {
-    const user = (req as AuthedReq).user!;
+    const user = (req as AuthedReq).currentUser!;
     const controls = deps.getControls();
     const stats = deps.getStats();
     const body = req.body || {};

@@ -4,6 +4,7 @@ import {
   Check,
   Eye,
   EyeOff,
+  Gift,
   KeyRound,
   Mail,
   Phone,
@@ -85,6 +86,31 @@ export function AuthGate({ onAuthenticated, minLimit, maxLimit }: AuthGateProps)
   const [otpCode, setOtpCode] = useState('');
   const [demoOtpHint, setDemoOtpHint] = useState('');
   const [resendLeft, setResendLeft] = useState(0);
+  const [inviteRefCode, setInviteRefCode] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();
+      if (fromUrl) {
+        sessionStorage.setItem('aeropulse_ref', fromUrl);
+        return fromUrl;
+      }
+      return sessionStorage.getItem('aeropulse_ref') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();
+      if (fromUrl) {
+        sessionStorage.setItem('aeropulse_ref', fromUrl);
+        setInviteRefCode(fromUrl);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     if (resendLeft <= 0) return;
@@ -150,11 +176,23 @@ export function AuthGate({ onAuthenticated, minLimit, maxLimit }: AuthGateProps)
       const payload =
         mode === 'login'
           ? { email: emailAddr.trim(), password: emailPassword }
-          : { name: emailName.trim(), email: emailAddr.trim(), password: emailPassword };
+          : {
+              name: emailName.trim(),
+              email: emailAddr.trim(),
+              password: emailPassword,
+              inviteCode: inviteRefCode || undefined,
+            };
       const res = await apiRequest<{ token: string; user: PublicUser }>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      if (mode === 'register') {
+        try {
+          sessionStorage.removeItem('aeropulse_ref');
+        } catch {
+          // ignore
+        }
+      }
       onAuthenticated(res.token, res.user);
     } catch (err) {
       setError(
@@ -223,9 +261,17 @@ export function AuthGate({ onAuthenticated, minLimit, maxLimit }: AuthGateProps)
             otp: otpCode,
             name: mode === 'register' ? phoneName.trim() : undefined,
             mode,
+            inviteCode: mode === 'register' && inviteRefCode ? inviteRefCode : undefined,
           }),
         }
       );
+      if (mode === 'register') {
+        try {
+          sessionStorage.removeItem('aeropulse_ref');
+        } catch {
+          // ignore
+        }
+      }
       onAuthenticated(res.token, res.user);
     } catch (err) {
       setError(extractError(err, 'OTP verification failed.'));
@@ -330,6 +376,14 @@ export function AuthGate({ onAuthenticated, minLimit, maxLimit }: AuthGateProps)
                 ? 'Continue with your Mobile Number or Email.'
                 : 'Log in using your Mobile Number or Email.'}
             </p>
+            {mode === 'register' && inviteRefCode && (
+              <div className="mt-2.5 px-3 py-2 rounded-xl bg-emerald-500/12 border border-emerald-500/35 flex items-center gap-2 text-xs text-emerald-200">
+                <Gift className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                <span>
+                  Invited via link <strong className="font-mono text-white">{inviteRefCode}</strong> · First deposit bonus up to Rs 1,800 active
+                </span>
+              </div>
+            )}
           </div>
 
           {/* 2-Option Selector: Mobile Number & Email Only */}

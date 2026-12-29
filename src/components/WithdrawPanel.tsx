@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  ClipboardPaste,
   CreditCard,
   Eye,
   EyeOff,
@@ -142,7 +143,18 @@ function ReceivingBadge({ method }: { method: ReceivingMethod }) {
   );
 }
 
-const CRYPTO_NETWORKS = ['USDT TRC20', 'USDT BEP20', 'USDT ERC20', 'BTC', 'Binance Pay'];
+const CRYPTO_NETWORKS = [
+  'USDT TRC20',
+  'USDT BEP20',
+  'USDT ERC20',
+  'BTC (Bitcoin)',
+  'ETH (Ethereum)',
+  'SOL (Solana)',
+  'BNB (BSC)',
+  'TON (Toncoin)',
+  'TRX (Tron)',
+  'Binance Pay',
+];
 
 interface WithdrawPanelProps {
   user: PublicUser;
@@ -296,7 +308,7 @@ export function WithdrawPanel({
       });
       setAccounts(res.accounts);
       setSelectedAccountId(res.account.id);
-      onBalanceUpdate(res.user.balance, res.user);
+      if (res?.user) onBalanceUpdate(res.user.balance, res.user);
       setShowAddAccountModal(false);
       setFeedback({
         kind: 'ok',
@@ -322,7 +334,7 @@ export function WithdrawPanel({
       );
       setAccounts(res.accounts);
       setSelectedAccountId(accountId);
-      onBalanceUpdate(res.user.balance, res.user);
+      if (res?.user) onBalanceUpdate(res.user.balance, res.user);
     } catch (err) {
       setFeedback({
         kind: 'err',
@@ -344,7 +356,7 @@ export function WithdrawPanel({
         const next = res.accounts.find((a) => a.isDefault) || res.accounts[0];
         return next ? next.id : '';
       });
-      onBalanceUpdate(res.user.balance, res.user);
+      if (res?.user) onBalanceUpdate(res.user.balance, res.user);
     } catch (err) {
       setFeedback({
         kind: 'err',
@@ -373,7 +385,7 @@ export function WithdrawPanel({
           newPin: newPinInput.trim(),
         }),
       });
-      onBalanceUpdate(res.user.balance, res.user);
+      if (res?.user) onBalanceUpdate(res.user.balance, res.user);
       setShowPinModal(false);
       setPaymentPin('');
       setFeedback({
@@ -512,7 +524,7 @@ export function WithdrawPanel({
                   −Rs {tx.amount.toLocaleString('en-PK')}
                 </div>
                 <div
-                  className={`text-[11px] capitalize font-semibold mt-0.5 ${
+                  className={`text-[11px] font-semibold mt-0.5 ${
                     tx.status === 'approved'
                       ? 'text-[#4ADE80]'
                       : tx.status === 'rejected'
@@ -520,7 +532,11 @@ export function WithdrawPanel({
                       : 'text-[#F5B942]'
                   }`}
                 >
-                  {tx.status === 'pending' ? 'Pending' : tx.status}
+                  {tx.status === 'approved'
+                    ? 'Successful'
+                    : tx.status === 'rejected'
+                    ? 'Failed'
+                    : 'Pending'}
                 </div>
               </div>
             </div>
@@ -908,7 +924,7 @@ export function WithdrawPanel({
 
                   {!user.hasDeposited && (
                     <div className="px-3.5 py-2.5 rounded-lg bg-[#241E11] border border-[#6E5622] text-xs text-[#E6C775] flex items-center justify-between gap-2">
-                      <span>Withdrawal unlocks after your first approved deposit.</span>
+                      <span>Withdrawal unlocks after your first successful deposit.</span>
                       <button
                         type="button"
                         onClick={onSwitchToDeposit}
@@ -948,6 +964,17 @@ export function WithdrawPanel({
                   </button>
                 </form>
               )}
+
+              {/* 24/7 Online & Processing Time Notice */}
+              <div className="mt-4 rounded-xl bg-[#15161B] border border-white/10 px-3.5 py-3 text-center space-y-1">
+                <div className="text-xs font-bold text-white">24/7 online</div>
+                <div className="text-[11px] font-mono text-white">
+                  1m · 24h · 72h · 7 week
+                </div>
+                <p className="text-[11px] text-white leading-relaxed pt-0.5">
+                  We will complete your deposit and withdrawal and send them to you shortly.
+                </p>
+              </div>
             </div>
           )}
 
@@ -1316,25 +1343,54 @@ export function WithdrawPanel({
             <div>
               <label className="block text-xs font-medium text-neutral-300 mb-1.5">
                 {draftMethod === 'Crypto'
-                  ? 'Wallet Address / Binance Pay ID *'
+                  ? 'Wallet Address / Pay ID *'
                   : draftMethod === 'Bank Transfer'
                   ? 'Account Number / IBAN *'
                   : `${draftMethod === 'EasyPaisa' ? 'Easypaisa' : draftMethod} Number *`}
               </label>
-              <input
-                type={draftMethod === 'Bank Transfer' || draftMethod === 'Crypto' ? 'text' : 'tel'}
-                required
-                value={draftNumber}
-                onChange={(e) => setDraftNumber(e.target.value)}
-                placeholder={
-                  draftMethod === 'Crypto'
-                    ? 'T... / 0x... / Pay ID'
-                    : draftMethod === 'Bank Transfer'
-                    ? 'PK00MEZN0000000000000000'
-                    : '03001234567'
-                }
-                className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#36363E] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
-              />
+              {draftMethod === 'Crypto' ? (
+                <div className="h-11 rounded-lg bg-[#121214] border border-[#36363E] focus-within:border-[#26A17B] px-3 flex items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={draftNumber}
+                    onChange={(e) => setDraftNumber(e.target.value)}
+                    placeholder="Paste address (T... / 0x... / bc1... / Pay ID)"
+                    className="flex-1 bg-transparent text-sm font-mono text-white placeholder:text-neutral-500 placeholder:font-sans placeholder:text-xs focus:outline-none min-w-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const text = await navigator.clipboard.readText();
+                        if (text) {
+                          setDraftNumber(text.trim());
+                          setAccountModalError('');
+                        }
+                      } catch {
+                        setAccountModalError('Clipboard blocked — please paste manually.');
+                      }
+                    }}
+                    className="h-7 px-2.5 rounded-md bg-[#25262E] hover:bg-[#32343F] text-[11px] font-bold text-neutral-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <ClipboardPaste className="w-3.5 h-3.5 text-[#4ADE80]" />
+                    Paste
+                  </button>
+                </div>
+              ) : (
+                <input
+                  type={draftMethod === 'Bank Transfer' ? 'text' : 'tel'}
+                  required
+                  value={draftNumber}
+                  onChange={(e) => setDraftNumber(e.target.value)}
+                  placeholder={
+                    draftMethod === 'Bank Transfer'
+                      ? 'PK00MEZN0000000000000000'
+                      : '03001234567'
+                  }
+                  className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#36363E] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
+                />
+              )}
             </div>
 
             <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">

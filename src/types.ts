@@ -15,10 +15,39 @@ export interface PublicUser {
   hasDeposited: boolean;
   avatarId: AvatarId;
   inviteCode: string;
+  firstDepositBonusClaimed?: boolean;
+  firstDepositBonusAmount?: number;
+  referredBy?: string;
+  referralQualifiedCount?: number;
+  referralBonusEarned?: number;
   hasPaymentPin?: boolean;
   receivingAccountsCount?: number;
   blocked?: boolean;
   createdAt: string;
+}
+
+export interface ReferralFriendItem {
+  id: string;
+  name: string;
+  joinedAt: string;
+  hasDeposited: boolean;
+  totalDeposited: number;
+  bonusPaid: boolean;
+  bonusAmount: number;
+}
+
+export interface ReferralSummary {
+  inviteCode: string;
+  minDepositPkr: number;
+  totalInvited: number;
+  qualifiedCount: number;
+  totalBonusEarned: number;
+  currentLevel: number;
+  currentRewardPerFriend: number;
+  nextLevel: number | null;
+  nextLevelTarget: number;
+  nextLevelReward: number | null;
+  friends: ReferralFriendItem[];
 }
 
 export type ReceivingMethod = 'JazzCash' | 'EasyPaisa' | 'SadaPay' | 'NayaPay' | 'Bank Transfer' | 'Crypto';
@@ -59,6 +88,8 @@ export interface WalletTransaction {
   hasProof?: boolean;
   proofFile?: string;
   status: TransactionStatus;
+  bonusAmount?: number;
+  bonusPercent?: number;
   createdAt: string;
   reviewedAt?: string;
 }

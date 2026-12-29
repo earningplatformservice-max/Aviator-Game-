@@ -74,6 +74,13 @@ interface StoredUser {
   hasDeposited?: boolean;
   avatarId?: 'fox' | 'tiger' | 'eagle' | 'robot';
   inviteCode?: string;
+  firstDepositBonusClaimed?: boolean;
+  firstDepositBonusAmount?: number;
+  referredBy?: string; // Inviter userId — ONLY set when registered via invite link (?ref=...)
+  referralBonusPaid?: boolean; // True once inviter received bonus for this friend's first deposit
+  referralBonusPaidAmount?: number;
+  referralQualifiedCount?: number;
+  referralBonusEarned?: number;
   paymentPinHash?: string;
   paymentPinSalt?: string;
   blocked?: boolean;
@@ -115,6 +122,8 @@ interface StoredTransaction {
   hasProof?: boolean;
   proofFile?: string;
   status: TransactionStatus;
+  bonusAmount?: number;
+  bonusPercent?: number;
   createdAt: string;
   reviewedAt?: string;
 }
@@ -509,6 +518,7 @@ interface StoreData {
   supportMessages?: SupportMessage[];
   receivingAccounts?: ReceivingAccount[];
   games?: LobbyGame[];
+  deletedGameIds?: string[];
   securityLogs?: SecurityLogItem[];
   gameControls?: AllGamesControlConfig;
   miniGameStats?: Record<MiniGameId, MiniGameStatsItem>;
@@ -1032,6 +1042,8 @@ function sanitizeTxForClient(tx: StoredTransaction) {
     reference: tx.reference,
     hasProof: Boolean(tx.hasProof || tx.proofFile),
     status: tx.status,
+    bonusAmount: tx.bonusAmount,
+    bonusPercent: tx.bonusPercent,
     createdAt: tx.createdAt,
     reviewedAt: tx.reviewedAt,
   };
@@ -1076,11 +1088,150 @@ function toPublicUser(u: StoredUser) {
     hasDeposited: Boolean(u.hasDeposited || totalDeposited > 0),
     avatarId,
     inviteCode: ensureInviteCode(u),
+    firstDepositBonusClaimed: Boolean(u.firstDepositBonusClaimed || u.hasDeposited || totalDeposited > 0),
+    firstDepositBonusAmount: Number((u.firstDepositBonusAmount || 0).toFixed(2)),
+    referredBy: u.referredBy,
+    referralQualifiedCount: u.referralQualifiedCount || 0,
+    referralBonusEarned: Number((u.referralBonusEarned || 0).toFixed(2)),
     hasPaymentPin: Boolean(u.paymentPinHash && u.paymentPinSalt),
     receivingAccountsCount: (store.receivingAccounts || []).filter((a) => a.userId === u.id).length,
     blocked: Boolean(u.blocked),
     createdAt: u.createdAt,
   };
+}
+
+const FIRST_DEPOSIT_BONUS_TIERS_SERVER = [
+  { minAmount: 100, bonusAmount: 20 },
+  { minAmount: 150, bonusAmount: 35 },
+  { minAmount: 500, bonusAmount: 100 },
+  { minAmount: 1000, bonusAmount: 180 },
+  { minAmount: 3000, bonusAmount: 280 },
+  { minAmount: 5000, bonusAmount: 500 },
+  { minAmount: 10000, bonusAmount: 1000 },
+  { minAmount: 25000, bonusAmount: 1800 },
+];
+
+const REFERRAL_MIN_DEPOSIT_PKR = 600;
+
+const REFERRAL_LEVEL_TIERS_SERVER = [
+  { level: 1, minFriends: 0, rewardPerFriend: 600 },
+  { level: 2, minFriends: 3, rewardPerFriend: 750 },
+  { level: 3, minFriends: 6, rewardPerFriend: 900 },
+  { level: 4, minFriends: 11, rewardPerFriend: 1100 },
+  { level: 5, minFriends: 21, rewardPerFriend: 1500 },
+];
+
+function calculateFirstDepositBonusServer(amountPkr: number): { bonusAmount: number } {
+  const safe = Number(amountPkr);
+  if (!Number.isFinite(safe) || safe < 100) return { bonusAmount: 0 };
+  let bonusAmount = 0;
+  for (const tier of FIRST_DEPOSIT_BONUS_TIERS_SERVER) {
+    if (safe >= tier.minAmount) bonusAmount = tier.bonusAmount;
+  }
+  return { bonusAmount };
+}
+
+function getReferralLevelServer(qualifiedCount: number) {
+  let idx = 0;
+  for (let i = 0; i < REFERRAL_LEVEL_TIERS_SERVER.length; i++) {
+    if (qualifiedCount >= REFERRAL_LEVEL_TIERS_SERVER[i].minFriends) idx = i;
+  }
+  const current = REFERRAL_LEVEL_TIERS_SERVER[idx];
+  const next = idx < REFERRAL_LEVEL_TIERS_SERVER.length - 1 ? REFERRAL_LEVEL_TIERS_SERVER[idx + 1] : null;
+  return { current, next };
+}
+
+function resolveReferrerByInviteCode(rawCode: unknown, newUserId?: string): StoredUser | null {
+  const code = String(rawCode || '').trim().toUpperCase().slice(0, 32);
+  if (!code) return null;
+  const match = store.users.find((u) => ensureInviteCode(u).toUpperCase() === code);
+  if (!match) return null;
+  if (newUserId && match.id === newUserId) return null;
+  return match;
+}
+
+function applyFirstDepositAndReferralBonuses(user: StoredUser, tx: StoredTransaction) {
+  const isFirstDeposit = !user.hasDeposited && !user.firstDepositBonusClaimed;
+
+  // 1. Update deposited totals & mark first deposit completed
+  user.balance = roundTwo(user.balance + tx.amount);
+  user.totalDeposited = roundTwo((user.totalDeposited || 0) + tx.amount);
+  user.hasDeposited = true;
+
+  // 2. First-Time Deposit Bonus (strictly one-time per account)
+  if (isFirstDeposit) {
+    user.firstDepositBonusClaimed = true;
+    const { bonusAmount } = calculateFirstDepositBonusServer(tx.amount);
+    if (bonusAmount > 0) {
+      tx.bonusAmount = bonusAmount;
+      tx.bonusPercent = undefined;
+      user.firstDepositBonusAmount = bonusAmount;
+      user.balance = roundTwo(user.balance + bonusAmount);
+
+      const bonusTx: StoredTransaction = {
+        id: `tx-bonus-${crypto.randomUUID()}`,
+        userId: user.id,
+        userName: user.name,
+        type: 'deposit',
+        amount: bonusAmount,
+        method: 'First Deposit Bonus',
+        accountName: user.name,
+        accountNumber: ensureInviteCode(user),
+        reference: `+Rs ${bonusAmount.toLocaleString('en-PK')} bonus on first deposit of Rs ${tx.amount.toLocaleString('en-PK')}`,
+        hasProof: false,
+        status: 'approved',
+        bonusAmount,
+        createdAt: new Date().toISOString(),
+        reviewedAt: new Date().toISOString(),
+      };
+      store.transactions.unshift(bonusTx);
+      emitWalletTxUpdated(bonusTx);
+    }
+  }
+
+  // 3. Link-Based Share Friend Referral Bonus (strictly first-time deposit >= Rs 600)
+  if (
+    isFirstDeposit &&
+    user.referredBy &&
+    !user.referralBonusPaid &&
+    tx.amount >= REFERRAL_MIN_DEPOSIT_PKR
+  ) {
+    const inviter = store.users.find((u) => u.id === user.referredBy);
+    if (inviter && inviter.id !== user.id && !inviter.blocked) {
+      const currentQualified = inviter.referralQualifiedCount || 0;
+      const { current: levelInfo } = getReferralLevelServer(currentQualified);
+      const reward = levelInfo.rewardPerFriend; // Level 1 starts at Rs 600
+
+      user.referralBonusPaid = true;
+      user.referralBonusPaidAmount = reward;
+
+      inviter.referralQualifiedCount = currentQualified + 1;
+      inviter.referralBonusEarned = roundTwo((inviter.referralBonusEarned || 0) + reward);
+      inviter.balance = roundTwo(inviter.balance + reward);
+
+      const refBonusTx: StoredTransaction = {
+        id: `tx-ref-${crypto.randomUUID()}`,
+        userId: inviter.id,
+        userName: inviter.name,
+        type: 'deposit',
+        amount: reward,
+        method: 'Invite Bonus',
+        accountName: user.name,
+        accountNumber: ensureInviteCode(user),
+        reference: `Level ${levelInfo.level} · Friend ${user.name} first deposit Rs ${tx.amount.toLocaleString('en-PK')}`,
+        hasProof: false,
+        status: 'approved',
+        bonusAmount: reward,
+        createdAt: new Date().toISOString(),
+        reviewedAt: new Date().toISOString(),
+      };
+      store.transactions.unshift(refBonusTx);
+      emitWalletTxUpdated(refBonusTx);
+      notifyUserBalance(inviter.id);
+    }
+  }
+
+  notifyUserBalance(user.id);
 }
 
 function generateDefaultRounds(): RoundHistoryItem[] {
@@ -1160,6 +1311,7 @@ function createInitialStore(): StoreData {
     balancesZeroedV1: true,
     receivingAccounts: [],
     games: createDefaultGames(),
+    deletedGameIds: [],
     securityLogs: [],
     gameControls: createDefaultGameControls(),
     miniGameStats: createDefaultMiniGameStats(),
@@ -1185,10 +1337,10 @@ function loadStore(): StoreData {
       // Demote every non-owner account to 'user'
       parsed.users = parsed.users.map((u) => {
         if (u.id === 'admin-root') {
-          return { ...u, email: LOCKED_ADMIN_EMAIL, role: 'admin', provider: 'email' };
+          return { ...u, email: LOCKED_ADMIN_EMAIL, role: 'admin', provider: 'email', blocked: false };
         }
         return u.email?.toLowerCase() === LOCKED_ADMIN_EMAIL && u.provider === 'email'
-          ? { ...u, role: 'admin' }
+          ? { ...u, role: 'admin', blocked: false }
           : { ...u, role: 'user' };
       });
       const hasLockedAdmin = parsed.users.some(
@@ -1252,10 +1404,16 @@ function loadStore(): StoreData {
           owner.passwordSalt = synced.salt;
         }
       }
-      if (!Array.isArray(parsed.games) || parsed.games.length === 0) {
-        parsed.games = createDefaultGames();
+      const deletedIds = new Set<string>(
+        Array.isArray(parsed.deletedGameIds)
+          ? parsed.deletedGameIds.filter((id): id is string => typeof id === 'string')
+          : []
+      );
+      parsed.deletedGameIds = Array.from(deletedIds);
+      if (!Array.isArray(parsed.games) || (parsed.games.length === 0 && deletedIds.size === 0)) {
+        parsed.games = createDefaultGames().filter((def) => !deletedIds.has(def.id));
       } else {
-        // Keep only built-in games and valid external URL games
+        // Keep only built-in games (not permanently deleted) and valid external URL games
         const allowedBuiltIns = new Set([
           'game-aviator-main',
           'game-aviator-x-main',
@@ -1273,11 +1431,11 @@ function loadStore(): StoreData {
           ...ULTRA_BUILTIN_IDS,
         ]);
         parsed.games = parsed.games.filter(
-          (g) => allowedBuiltIns.has(g.id) || (g.launchType === 'url' && g.launchUrl)
+          (g) => !deletedIds.has(g.id) && (allowedBuiltIns.has(g.id) || (g.launchType === 'url' && g.launchUrl))
         );
         const defaults = createDefaultGames();
         for (const def of defaults) {
-          if (!parsed.games.some((g) => g.id === def.id)) {
+          if (!deletedIds.has(def.id) && !parsed.games.some((g) => g.id === def.id)) {
             parsed.games.push(def);
           }
         }
@@ -1441,18 +1599,26 @@ function loadStore(): StoreData {
 const store: StoreData = loadStore();
 let saveTimer: NodeJS.Timeout | null = null;
 
+function saveStoreSync() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = `${DATA_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf-8');
+    fs.renameSync(tmp, DATA_FILE);
+  } catch (err) {
+    console.error('Failed to persist store:', err);
+  }
+}
+
 function scheduleSave() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    try {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      const tmp = `${DATA_FILE}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf-8');
-      fs.renameSync(tmp, DATA_FILE);
-    } catch (err) {
-      console.error('Failed to persist store:', err);
-    }
+    saveStoreSync();
   }, 150);
 }
 
@@ -1957,8 +2123,8 @@ function createRateLimiter(maxRequests: number, windowMs: number, message: strin
 
 const loginFailures = new Map<string, { count: number; lockedUntil: number }>();
 
-app.use('/api', createRateLimiter(200, 60_000, 'Too many requests. Please slow down.'));
-app.use('/api/auth', createRateLimiter(18, 60_000, 'Too many login attempts. Please wait a minute.'));
+app.use('/api', createRateLimiter(240, 60_000, 'Too many requests. Please slow down.'));
+app.use('/api/auth', createRateLimiter(40, 60_000, 'Too many login attempts. Please wait a minute.'));
 app.use('/api/wallet/pin', createRateLimiter(10, 60_000, 'Too many PIN requests. Please wait a minute.'));
 app.use('/api/wallet/withdraw', createRateLimiter(12, 60_000, 'Too many withdrawal requests. Please wait a minute.'));
 
@@ -2259,18 +2425,53 @@ app.post('/api/admin/games/reorder', requireAdmin, (req: AuthedRequest, res) => 
   res.json({ games: finalOrder });
 });
 
-app.delete('/api/admin/games/:id', requireAdmin, (req, res) => {
+app.delete('/api/admin/games/:id', requireAdmin, (req: AuthedRequest, res) => {
   if (!Array.isArray(store.games)) store.games = createDefaultGames();
-  if (PROTECTED_BUILTIN_GAME_IDS.has(req.params.id)) {
-    return res.status(400).json({ error: 'Built-in games cannot be deleted (turn them off in Game Control instead).' });
-  }
   const idx = store.games.findIndex((g) => g.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Game not found.' });
   const [removed] = store.games.splice(idx, 1);
+
+  if (PROTECTED_BUILTIN_GAME_IDS.has(removed.id)) {
+    if (!Array.isArray(store.deletedGameIds)) store.deletedGameIds = [];
+    if (!store.deletedGameIds.includes(removed.id)) {
+      store.deletedGameIds.push(removed.id);
+    }
+  }
+
+  // Also disable matching engine control so direct play routes stop accepting bets
+  const lt = removed.launchType;
+  if (store.gameControls && lt in store.gameControls) {
+    const gc = (store.gameControls as unknown as Record<string, { enabled: boolean }>)[lt];
+    if (gc) gc.enabled = false;
+  }
+  if (store.arcadeControls && lt in store.arcadeControls) {
+    const ac = (store.arcadeControls as Record<string, { enabled: boolean }>)[lt];
+    if (ac) ac.enabled = false;
+  }
+  if (store.trendingControls && lt in store.trendingControls) {
+    const tc = (store.trendingControls as Record<string, { enabled: boolean }>)[lt];
+    if (tc) tc.enabled = false;
+  }
+  if (store.ultraControls && lt in store.ultraControls) {
+    const uc = (store.ultraControls as Record<string, { enabled: boolean }>)[lt];
+    if (uc) uc.enabled = false;
+  }
+
+  store.games.sort((a, b) => a.sortOrder - b.sortOrder || b.createdAt.localeCompare(a.createdAt));
+  store.games.forEach((g, i) => {
+    g.sortOrder = i;
+  });
+
   removeGameCoverByUrl(removed.coverUrl);
+  addSecurityLog(
+    'GAME_SETTINGS',
+    `Permanently deleted game "${removed.title}" (${removed.id})`,
+    req.currentUser?.email || 'admin',
+    getClientIp(req)
+  );
   scheduleSave();
   broadcast('games:updated', { games: getSortedPublicGames() });
-  res.json({ ok: true, games: store.games });
+  res.json({ ok: true, deletedId: removed.id, games: store.games });
 });
 
 // ============================================================
@@ -6008,6 +6209,7 @@ app.post('/api/auth/email/register', (req, res) => {
   }
 
   const { hash, salt } = hashPassword(password);
+  const referrer = resolveReferrerByInviteCode(req.body?.inviteCode || req.body?.refCode);
   const user: StoredUser = {
     id: `u-${crypto.randomUUID()}`,
     name,
@@ -6019,13 +6221,16 @@ app.post('/api/auth/email/register', (req, res) => {
     balance: 0,
     totalDeposited: 0,
     hasDeposited: false,
+    firstDepositBonusClaimed: false,
+    referredBy: referrer ? referrer.id : undefined,
     createdAt: new Date().toISOString(),
   };
 
   store.users.push(user);
+  ensureInviteCode(user);
   const token = generateToken();
   store.sessions[token] = user.id;
-  scheduleSave();
+  saveStoreSync();
 
   res.status(201).json({ token, user: toPublicUser(user), isNewUser: true });
 });
@@ -6096,7 +6301,7 @@ app.post('/api/auth/email/login', (req, res) => {
   loginFailures.delete(failKey);
   const token = generateToken();
   store.sessions[token] = user.id;
-  scheduleSave();
+  saveStoreSync();
 
   res.json({ token, user: toPublicUser(user), isNewUser: false });
 });
@@ -6239,6 +6444,7 @@ app.post('/api/auth/phone/verify-otp', (req, res) => {
     if (!name || name.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
     }
+    const phoneReferrer = resolveReferrerByInviteCode(req.body?.inviteCode || req.body?.refCode);
     user = {
       id: `u-${crypto.randomUUID()}`,
       name,
@@ -6248,11 +6454,15 @@ app.post('/api/auth/phone/verify-otp', (req, res) => {
       balance: 0,
       totalDeposited: 0,
       hasDeposited: false,
+      firstDepositBonusClaimed: false,
+      referredBy: phoneReferrer ? phoneReferrer.id : undefined,
       createdAt: new Date().toISOString(),
     };
     store.users.push(user);
+    ensureInviteCode(user);
     isNewUser = true;
   } else if (!user) {
+    const phoneReferrer = resolveReferrerByInviteCode(req.body?.inviteCode || req.body?.refCode);
     user = {
       id: `u-${crypto.randomUUID()}`,
       name: name || `Pilot ${phone.slice(-4)}`,
@@ -6262,15 +6472,18 @@ app.post('/api/auth/phone/verify-otp', (req, res) => {
       balance: 0,
       totalDeposited: 0,
       hasDeposited: false,
+      firstDepositBonusClaimed: false,
+      referredBy: phoneReferrer ? phoneReferrer.id : undefined,
       createdAt: new Date().toISOString(),
     };
     store.users.push(user);
+    ensureInviteCode(user);
     isNewUser = true;
   }
 
   const token = generateToken();
   store.sessions[token] = user.id;
-  scheduleSave();
+  saveStoreSync();
 
   res.json({ token, user: toPublicUser(user), isNewUser });
 });
@@ -6288,7 +6501,7 @@ app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
 app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
   if (req.authToken) {
     delete store.sessions[req.authToken];
-    scheduleSave();
+    saveStoreSync();
   }
   res.json({ ok: true });
 });
@@ -6305,19 +6518,20 @@ app.get('/api/wallet/transactions', requireAuth, (req: AuthedRequest, res) => {
 app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
   const amount = roundTwo(Number(req.body?.amount));
   const rawMethod = String(req.body?.method || 'JazzCash').slice(0, 30);
-  const allowedDepositMethods = ['QR Code', 'JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Crypto'];
+  const allowedDepositMethods = ['JazzCash', 'EasyPaisa', 'SadaPay', 'NayaPay', 'Crypto'];
   const method = allowedDepositMethods.includes(rawMethod) ? rawMethod : '';
+  const channelLabel = String(req.body?.channel || '').trim().slice(0, 40);
   const accountName = String(req.body?.accountName || '').trim().slice(0, 80);
   const accountNumber = String(req.body?.accountNumber || '').trim().slice(0, 120);
   const reference = String(req.body?.reference || '').trim().slice(0, 100);
   const isCrypto = method === 'Crypto';
   const usdRate = Number(store.settings.cryptoUsdRate) > 0 ? Number(store.settings.cryptoUsdRate) : 280;
   let finalAmount = amount;
-  let finalReference = reference;
+  let finalReference = reference || (channelLabel ? `${channelLabel} · TID-${Date.now().toString().slice(-6)}` : '');
 
   if (!method) {
     return res.status(400).json({
-      error: 'Bank Transfer is disabled for deposits. Please use QR Wallet, JazzCash, Easypaisa, SadaPay, NayaPay, or Crypto.',
+      error: 'Please use JazzCash, Easypaisa, SadaPay, NayaPay, or Crypto QR deposit.',
     });
   }
   if (isCrypto) {
@@ -6367,10 +6581,7 @@ app.post('/api/wallet/deposit', requireAuth, (req: AuthedRequest, res) => {
 
   store.transactions.unshift(tx);
   if (auto) {
-    req.currentUser!.balance = roundTwo(req.currentUser!.balance + finalAmount);
-    req.currentUser!.totalDeposited = roundTwo((req.currentUser!.totalDeposited || 0) + finalAmount);
-    req.currentUser!.hasDeposited = true;
-    notifyUserBalance(req.currentUser!.id);
+    applyFirstDepositAndReferralBonuses(req.currentUser!, tx);
   }
   scheduleSave();
   emitWalletTxUpdated(tx);
@@ -6977,10 +7188,7 @@ app.post('/api/admin/transactions/:id/review', requireAdmin, (req, res) => {
 
   if (user) {
     if (tx.type === 'deposit' && action === 'approve') {
-      user.balance = roundTwo(user.balance + tx.amount);
-      user.totalDeposited = roundTwo((user.totalDeposited || 0) + tx.amount);
-      user.hasDeposited = true;
-      notifyUserBalance(user.id);
+      applyFirstDepositAndReferralBonuses(user, tx);
     } else if (tx.type === 'withdraw' && action === 'reject') {
       // Refund withheld withdrawal
       user.balance = roundTwo(user.balance + tx.amount);
@@ -7105,11 +7313,48 @@ app.post('/api/admin/change-password', requireAdmin, (req: AuthedRequest, res) =
   }
 
   addSecurityLog('ADMIN_PW_CHANGED', 'Owner admin password updated and other sessions revoked.', admin.email || 'admin', getClientIp(req));
-  scheduleSave();
+  saveStoreSync();
   res.json({ ok: true, message: 'Admin password updated successfully.' });
 });
 
 // ---- PROFILE & SUPPORT CHAT ROUTES ----
+app.get('/api/referral/summary', requireAuth, (req: AuthedRequest, res) => {
+  const me = req.currentUser!;
+  const myCode = ensureInviteCode(me);
+  const invitedUsers = store.users
+    .filter((u) => u.referredBy === me.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  const qualifiedCount = me.referralQualifiedCount || invitedUsers.filter((u) => u.referralBonusPaid).length;
+  const totalBonusEarned = roundTwo(
+    me.referralBonusEarned ||
+      invitedUsers.reduce((sum, u) => sum + (u.referralBonusPaidAmount || 0), 0)
+  );
+  const { current, next } = getReferralLevelServer(qualifiedCount);
+
+  res.json({
+    inviteCode: myCode,
+    minDepositPkr: REFERRAL_MIN_DEPOSIT_PKR,
+    totalInvited: invitedUsers.length,
+    qualifiedCount,
+    totalBonusEarned,
+    currentLevel: current.level,
+    currentRewardPerFriend: current.rewardPerFriend,
+    nextLevel: next ? next.level : null,
+    nextLevelTarget: next ? next.minFriends : current.minFriends,
+    nextLevelReward: next ? next.rewardPerFriend : null,
+    friends: invitedUsers.slice(0, 50).map((f) => ({
+      id: f.id,
+      name: f.name,
+      joinedAt: f.createdAt,
+      hasDeposited: Boolean(f.hasDeposited || (f.totalDeposited || 0) > 0),
+      totalDeposited: roundTwo(f.totalDeposited || 0),
+      bonusPaid: Boolean(f.referralBonusPaid),
+      bonusAmount: roundTwo(f.referralBonusPaidAmount || 0),
+    })),
+  });
+});
+
 app.post('/api/profile/update', requireAuth, (req: AuthedRequest, res) => {
   const user = req.currentUser!;
   if (typeof req.body?.name === 'string') {

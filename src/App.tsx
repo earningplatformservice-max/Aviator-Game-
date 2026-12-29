@@ -60,7 +60,7 @@ import { GameControlDashboard } from './components/GameControlDashboard';
 import { PlaneFlybyIntro } from './components/PlaneFlybyIntro';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { apiRequest, getStoredToken, setStoredToken } from './lib/api';
+import { ApiError, apiRequest, getStoredToken, setStoredToken } from './lib/api';
 import { getAvatarSrc } from './lib/avatars';
 import { soundEngine } from './lib/sound';
 import { UltraGameRouter } from './components/ultra/UltraGameRouter';
@@ -190,6 +190,17 @@ export default function App() {
     viewRef.current = view;
   }, [view]);
 
+  useEffect(() => {
+    try {
+      const refCode = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase();
+      if (refCode) {
+        sessionStorage.setItem('aeropulse_ref', refCode);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const loadPublicSettings = useCallback(async () => {
     try {
       const s = await apiRequest<PublicSettings>('/api/settings/public');
@@ -222,8 +233,22 @@ export default function App() {
       try {
         const res = await apiRequest<{ user: PublicUser }>('/api/auth/me');
         if (active) setUser(res.user);
-      } catch {
-        setStoredToken(null);
+      } catch (err) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          setStoredToken(null);
+        } else {
+          // Transient error / server restarting — retry once instead of logging out Admin
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          if (!active) return;
+          try {
+            const retryRes = await apiRequest<{ user: PublicUser }>('/api/auth/me');
+            if (active) setUser(retryRes.user);
+          } catch (retryErr) {
+            if (retryErr instanceof ApiError && (retryErr.status === 401 || retryErr.status === 403)) {
+              setStoredToken(null);
+            }
+          }
+        }
       } finally {
         if (active) setAuthReady(true);
       }
@@ -273,7 +298,7 @@ export default function App() {
               ...prev,
               activeBets: msg.payload.activeBets,
             }));
-          } else if (msg.type === 'user:balance') {
+          } else if (msg.type === 'user:balance' && msg.payload && typeof msg.payload.balance === 'number') {
             setUser((prev) =>
               prev
                 ? {
@@ -1286,6 +1311,10 @@ export default function App() {
             onBackToGame={openHomeLobby}
             onOpenSupport={() => {
               setProfileInitialSection('help');
+              setView('profile');
+            }}
+            onOpenInvite={() => {
+              setProfileInitialSection('invite');
               setView('profile');
             }}
           />

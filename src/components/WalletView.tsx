@@ -1,20 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowUpRight,
   Check,
-  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
   Copy,
-  Download,
+  Gift,
+  Headphones,
   History,
   QrCode,
   RefreshCw,
-  Smartphone,
-  ZoomIn,
+  ShieldCheck,
+  UserPlus,
+  Wallet,
+  X,
 } from 'lucide-react';
 import { apiRequest, formatPKR } from '../lib/api';
+import {
+  calculateFirstDepositBonus,
+  FIRST_DEPOSIT_BONUS_TIERS,
+  getPresetBonusAmount,
+} from '../lib/bonuses';
 import { PublicSettings, PublicUser, WalletTransaction } from '../types';
-import { ImageLightbox } from './ProofImageModal';
+import { DepositCheckoutModal, DepositPaymentMethod } from './DepositCheckoutModal';
 import { WithdrawPanel } from './WithdrawPanel';
 
 interface WalletViewProps {
@@ -25,94 +36,86 @@ interface WalletViewProps {
   onBalanceUpdate: (newBalance: number, updatedUser?: PublicUser) => void;
   onBackToGame?: () => void;
   onOpenSupport?: () => void;
+  onOpenInvite?: () => void;
 }
 
-type PaymentMethod = 'QR Code' | 'JazzCash' | 'EasyPaisa' | 'SadaPay' | 'NayaPay' | 'Crypto';
-type PaymentChannel = 'qr' | 'number';
-type DepositStep = 'amount' | 'pay' | 'done';
+type OnlineMethod = Exclude<DepositPaymentMethod, 'Crypto'>;
+type DepositTab = 'online' | 'crypto';
 
-function PakistanFlagIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5 rounded-full shrink-0" aria-hidden="true">
-      <circle cx="12" cy="12" r="12" fill="#01411C" />
-      <path d="M0 12a12 12 0 0 0 6.2 10.5V1.5A12 12 0 0 0 0 12Z" fill="#FFFFFF" />
-      <path
-        d="M15.4 7.7a4.6 4.6 0 1 0 3.1 6.7 3.8 3.8 0 1 1-3.1-6.7Z"
-        fill="#FFFFFF"
-      />
-      <path
-        d="M17.3 9.1l.4 1.2h1.2l-1 .7.4 1.2-1-.7-1 .7.4-1.2-1-.7h1.2l.4-1.2Z"
-        fill="#FFFFFF"
-      />
-    </svg>
-  );
-}
+const ONLINE_METHODS: {
+  id: OnlineMethod;
+  label: string;
+  channelTitle: string;
+  accentHex: string;
+}[] = [
+  { id: 'JazzCash', label: 'JazzCash', channelTitle: 'JazzCash QR', accentHex: '#F5B942' },
+  { id: 'EasyPaisa', label: 'Easypaisa', channelTitle: 'Easypaisa QR', accentHex: '#00C86B' },
+  { id: 'SadaPay', label: 'SadaPay', channelTitle: 'SadaPay QR', accentHex: '#00D4A8' },
+  { id: 'NayaPay', label: 'NayaPay', channelTitle: 'NayaPay QR', accentHex: '#FF6B00' },
+];
 
-function MethodBadge({ id }: { id: PaymentMethod }) {
-  if (id === 'QR Code') {
+const PKR_PRESETS_BASE = [100, 150, 500, 1000, 3000, 5000, 10000, 25000, 30000, 50000, 100000];
+const CRYPTO_USD_PRESETS = [1, 5, 10, 25, 50, 100, 500, 1000];
+
+const TRENDING_COINS: {
+  id: string;
+  label: string;
+  network: string;
+  symbol: string;
+  color: string;
+  hot?: boolean;
+}[] = [
+  { id: 'USDT TRC20', label: 'USDT', network: 'TRC20', symbol: '₮', color: '#26A17B', hot: true },
+  { id: 'USDT BEP20', label: 'USDT', network: 'BEP20', symbol: '₮', color: '#26A17B', hot: true },
+  { id: 'USDT ERC20', label: 'USDT', network: 'ERC20', symbol: '₮', color: '#26A17B' },
+  { id: 'BTC (Bitcoin)', label: 'BTC', network: 'Bitcoin', symbol: '₿', color: '#F7931A', hot: true },
+  { id: 'ETH (Ethereum)', label: 'ETH', network: 'Ethereum', symbol: 'Ξ', color: '#627EEA' },
+  { id: 'SOL (Solana)', label: 'SOL', network: 'Solana', symbol: '◎', color: '#9945FF', hot: true },
+  { id: 'BNB (BSC)', label: 'BNB', network: 'BSC', symbol: 'B', color: '#F3BA2F' },
+  { id: 'TON (Toncoin)', label: 'TON', network: 'Toncoin', symbol: '◆', color: '#0098EA' },
+  { id: 'TRX (Tron)', label: 'TRX', network: 'Tron', symbol: 'T', color: '#EF0027' },
+  { id: 'Binance Pay', label: 'Binance', network: 'Pay ID', symbol: 'P', color: '#F0B90B', hot: true },
+];
+
+function MethodLogoSquare({ id }: { id: DepositPaymentMethod }) {
+  if (id === 'JazzCash') {
     return (
-      <span className="w-9 h-9 rounded-lg bg-[#0A66E8] text-white flex items-center justify-center shrink-0">
-        <QrCode className="w-5 h-5" />
+      <span className="w-8 h-8 rounded-lg bg-white text-[#D6001C] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none shadow-sm">
+        <span className="text-[11px] tracking-tight">JC</span>
+        <span className="w-4 h-0.5 rounded-full bg-[#F5B942] mt-0.5" />
       </span>
     );
   }
-  if (id === 'JazzCash') {
+  if (id === 'EasyPaisa') {
     return (
-      <span className="w-9 h-9 rounded-lg bg-white text-[#D6001C] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
-        <span className="text-[11px] tracking-tight">JC</span>
-        <span className="w-5 h-1 rounded-full bg-[#F5B942] mt-0.5" />
+      <span className="w-8 h-8 rounded-lg bg-white text-[#00A859] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none shadow-sm">
+        <span className="text-base leading-none font-black">e</span>
       </span>
     );
   }
   if (id === 'SadaPay') {
     return (
-      <span className="w-9 h-9 rounded-lg bg-[#00D4A8] text-[#052B23] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+      <span className="w-8 h-8 rounded-lg bg-[#00D4A8] text-[#052B23] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none shadow-sm">
         <span className="text-[11px] tracking-tight">SP</span>
-        <span className="w-5 h-1 rounded-full bg-[#FF6B6B] mt-0.5" />
+        <span className="w-4 h-0.5 rounded-full bg-[#FF6B6B] mt-0.5" />
       </span>
     );
   }
   if (id === 'NayaPay') {
     return (
-      <span className="w-9 h-9 rounded-lg bg-[#FF6B00] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
+      <span className="w-8 h-8 rounded-lg bg-[#FF6B00] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none shadow-sm">
         <span className="text-[11px] tracking-tight">NP</span>
-        <span className="w-5 h-1 rounded-full bg-white mt-0.5" />
-      </span>
-    );
-  }
-  if (id === 'Crypto') {
-    return (
-      <span className="w-9 h-9 rounded-lg bg-[#26A17B] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
-        <span className="text-[14px] leading-none">₮</span>
-        <span className="text-[7px] tracking-wider font-mono mt-0.5">USDT</span>
+        <span className="w-4 h-0.5 rounded-full bg-white mt-0.5" />
       </span>
     );
   }
   return (
-    <span className="w-9 h-9 rounded-lg bg-white text-[#00A859] flex flex-col items-center justify-center shrink-0 font-display font-black leading-none">
-      <span className="text-[11px] tracking-tight">EP</span>
-      <span className="w-5 h-1 rounded-full bg-[#00A859] mt-0.5" />
+    <span className="w-8 h-8 rounded-lg bg-[#26A17B] text-white flex flex-col items-center justify-center shrink-0 font-display font-black leading-none shadow-sm">
+      <span className="text-sm leading-none">₮</span>
+      <span className="text-[6px] font-mono tracking-wider mt-0.5">USDT</span>
     </span>
   );
 }
-
-const DEPOSIT_METHODS: { id: PaymentMethod; label: string }[] = [
-  { id: 'QR Code', label: 'QR Wallet' },
-  { id: 'JazzCash', label: 'JazzCash' },
-  { id: 'EasyPaisa', label: 'Easypaisa' },
-  { id: 'SadaPay', label: 'SadaPay' },
-  { id: 'NayaPay', label: 'NayaPay' },
-  { id: 'Crypto', label: 'Crypto ($)' },
-];
-
-const CRYPTO_USD_PRESETS = [1, 5, 10, 25, 50, 100, 500, 1000];
-
-const CHANNELS: { id: PaymentChannel; label: string; hint: string }[] = [
-  { id: 'qr', label: 'QR Scan', hint: 'Scan & pay' },
-  { id: 'number', label: 'Account No.', hint: 'Copy number' },
-];
-
-const BASE_PRESETS = [100, 150, 500, 1000, 3000, 5000, 10000, 25000, 30000, 50000, 100000];
 
 export function WalletView({
   user,
@@ -122,59 +125,113 @@ export function WalletView({
   onBalanceUpdate,
   onBackToGame,
   onOpenSupport,
+  onOpenInvite,
 }: WalletViewProps) {
   const { minLimit, maxLimit } = settings;
   const [mode, setMode] = useState<'deposit' | 'withdraw'>(initialMode);
-  const [depositStep, setDepositStep] = useState<DepositStep>('amount');
-  const [method, setMethod] = useState<PaymentMethod>('QR Code');
-  const [channel, setChannel] = useState<PaymentChannel>('qr');
+  const [depositTab, setDepositTab] = useState<DepositTab>('online');
+  const [onlineMethod, setOnlineMethod] = useState<OnlineMethod>('EasyPaisa');
+  const [selectedCoin, setSelectedCoin] = useState<string>(() =>
+    settings.cryptoNetwork && TRENDING_COINS.some((c) => c.id === settings.cryptoNetwork)
+      ? settings.cryptoNetwork
+      : TRENDING_COINS[0].id
+  );
+  const [copiedCryptoAddr, setCopiedCryptoAddr] = useState(false);
+  const [submittingCrypto, setSubmittingCrypto] = useState(false);
   const [amount, setAmount] = useState('');
-  const [showMobileHistory, setShowMobileHistory] = useState(false);
+  const [payerNumber, setPayerNumber] = useState('');
+  const [cryptoTxId, setCryptoTxId] = useState('');
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [showRecordsDrawer, setShowRecordsDrawer] = useState(false);
   const [refreshingBalance, setRefreshingBalance] = useState(false);
+  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
-  // Deposit sender fields (Step 2)
-  const [accountName, setAccountName] = useState(user.name || '');
-  const [accountNumber, setAccountNumber] = useState('');
-  const [reference, setReference] = useState('');
+  // Checkout Modal State (exact 2-step flow from video)
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [orderNumber, setOrderNumber] = useState('');
+  const [submittedTx, setSubmittedTx] = useState<WalletTransaction | null>(null);
+  const [confirmingOrder, setConfirmingOrder] = useState(false);
+  const [checkingResult, setCheckingResult] = useState(false);
+  const [checkMessage, setCheckMessage] = useState<string | null>(null);
 
-  // Post-submit confirmation
-  const [lastSubmittedTx, setLastSubmittedTx] = useState<WalletTransaction | null>(null);
-
-  // Shared state
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [loadingTx, setLoadingTx] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
 
-  const isCrypto = method === 'Crypto';
+  const isCrypto = depositTab === 'crypto';
+  const activeMethod: DepositPaymentMethod = isCrypto ? 'Crypto' : onlineMethod;
   const cryptoRate = Number(settings.cryptoUsdRate) > 0 ? Number(settings.cryptoUsdRate) : 280;
-  const presets = isCrypto
-    ? CRYPTO_USD_PRESETS
-    : BASE_PRESETS.filter((p) => p >= minLimit && p <= maxLimit).slice(0, 8);
-  const limitText = isCrypto
-    ? '$1~$1,000 USD'
-    : `Rs ${minLimit.toLocaleString('en-PK')}~${maxLimit.toLocaleString('en-PK')}`;
+
+  const presets = useMemo(() => {
+    if (isCrypto) return CRYPTO_USD_PRESETS;
+    const filtered = PKR_PRESETS_BASE.filter((p) => p >= minLimit && p <= maxLimit);
+    return filtered.length > 0 ? filtered.slice(0, 8) : [minLimit, maxLimit];
+  }, [isCrypto, minLimit, maxLimit]);
+
+  const activeAccount = useMemo(() => {
+    if (activeMethod === 'JazzCash') {
+      return {
+        label: 'JazzCash',
+        channelTitle: 'JazzCash QR',
+        name: settings.jazzCashName || '',
+        number: settings.jazzCashNumber || '',
+        qrUrl: settings.jazzCashQrUrl || '',
+      };
+    }
+    if (activeMethod === 'EasyPaisa') {
+      return {
+        label: 'Easypaisa',
+        channelTitle: 'Easypaisa QR',
+        name: settings.easyPaisaName || '',
+        number: settings.easyPaisaNumber || '',
+        qrUrl: settings.easyPaisaQrUrl || '',
+      };
+    }
+    if (activeMethod === 'SadaPay') {
+      return {
+        label: 'SadaPay',
+        channelTitle: 'SadaPay QR',
+        name: settings.sadaPayName || '',
+        number: settings.sadaPayNumber || '',
+        qrUrl: settings.sadaPayQrUrl || '',
+      };
+    }
+    if (activeMethod === 'NayaPay') {
+      return {
+        label: 'NayaPay',
+        channelTitle: 'NayaPay QR',
+        name: settings.nayaPayName || '',
+        number: settings.nayaPayNumber || '',
+        qrUrl: settings.nayaPayQrUrl || '',
+      };
+    }
+    return {
+      label: 'Crypto',
+      channelTitle: selectedCoin,
+      name: selectedCoin,
+      number: settings.cryptoWalletAddress || '',
+      qrUrl: '',
+    };
+  }, [activeMethod, selectedCoin, settings]);
 
   const loadTransactions = async () => {
     try {
       const res = await apiRequest<{ transactions: WalletTransaction[] }>(
         '/api/wallet/transactions'
       );
-      setTransactions(res.transactions);
+      setTransactions(res.transactions || []);
+      return res.transactions || [];
     } catch {
-      // keep empty
+      return [];
     } finally {
       setLoadingTx(false);
     }
   };
 
   useEffect(() => {
-    loadTransactions();
+    void loadTransactions();
   }, []);
 
-  // Live WebSocket updates for this user's requests
+  // Live WebSocket updates for deposit status
   useEffect(() => {
     if (!incomingTx || incomingTx.userId !== user.id) return;
     setTransactions((prev) => {
@@ -186,15 +243,15 @@ export function WalletView({
       }
       return [incomingTx, ...prev];
     });
-    setLastSubmittedTx((cur) => (cur && cur.id === incomingTx.id ? incomingTx : cur));
+    setSubmittedTx((cur) => (cur && cur.id === incomingTx.id ? incomingTx : cur));
   }, [incomingTx, user.id]);
 
   const handleRefreshBalance = async () => {
     if (refreshingBalance) return;
     setRefreshingBalance(true);
     try {
-      const res = await apiRequest<{ user: PublicUser }>('/api/auth/me');
-      onBalanceUpdate(res.user.balance, res.user);
+      const res = await apiRequest<{ user?: PublicUser }>('/api/auth/me');
+      if (res?.user) onBalanceUpdate(res.user.balance, res.user);
       await loadTransactions();
     } catch {
       // ignore transient error
@@ -203,142 +260,155 @@ export function WalletView({
     }
   };
 
-  const copyText = (key: string, val: string) => {
-    navigator.clipboard?.writeText(val).catch(() => {});
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey((c) => (c === key ? null : c)), 1800);
-  };
-
-  const activeAccount =
-    method === 'EasyPaisa'
-      ? {
-          title: 'Easypaisa',
-          subtitle: settings.easyPaisaName || '',
-          number: settings.easyPaisaNumber || '',
-          qrUrl: settings.easyPaisaQrUrl || '',
-          accentClass: 'text-[#4ADE80]',
-        }
-      : method === 'JazzCash'
-      ? {
-          title: 'JazzCash',
-          subtitle: settings.jazzCashName || '',
-          number: settings.jazzCashNumber || '',
-          qrUrl: settings.jazzCashQrUrl || '',
-          accentClass: 'text-rose-400',
-        }
-      : method === 'SadaPay'
-      ? {
-          title: 'SadaPay',
-          subtitle: settings.sadaPayName || '',
-          number: settings.sadaPayNumber || '',
-          qrUrl: settings.sadaPayQrUrl || '',
-          accentClass: 'text-[#00D4A8]',
-        }
-      : method === 'NayaPay'
-      ? {
-          title: 'NayaPay',
-          subtitle: settings.nayaPayName || '',
-          number: settings.nayaPayNumber || '',
-          qrUrl: settings.nayaPayQrUrl || '',
-          accentClass: 'text-[#FF8A33]',
-        }
-      : method === 'Crypto'
-      ? {
-          title: `Crypto (${settings.cryptoNetwork || 'USDT TRC20'})`,
-          subtitle: settings.cryptoNetwork || 'USDT TRC20',
-          number: settings.cryptoWalletAddress || '',
-          qrUrl: settings.cryptoQrUrl || '',
-          accentClass: 'text-[#26A17B]',
-        }
-      : {
-          title: 'QR Wallet',
-          subtitle:
-            settings.jazzCashName ||
-            settings.easyPaisaName ||
-            settings.sadaPayName ||
-            settings.nayaPayName ||
-            '',
-          number:
-            settings.jazzCashNumber ||
-            settings.easyPaisaNumber ||
-            settings.sadaPayNumber ||
-            settings.nayaPayNumber ||
-            '',
-          qrUrl:
-            settings.jazzCashQrUrl ||
-            settings.easyPaisaQrUrl ||
-            settings.sadaPayQrUrl ||
-            settings.nayaPayQrUrl ||
-            settings.bankQrUrl ||
-            '',
-          accentClass: 'text-sky-400',
-        };
-
   const parsedAmount = Number(amount);
-  const parsedPkrEquivalent = isCrypto ? Math.round(parsedAmount * cryptoRate * 100) / 100 : parsedAmount;
+  const parsedPkrEquivalent = isCrypto
+    ? Math.round(parsedAmount * cryptoRate * 100) / 100
+    : parsedAmount;
+
+  const hasAmountInput = amount.trim() !== '';
   const isAmountValid =
-    amount.trim() !== '' &&
+    hasAmountInput &&
     Number.isFinite(parsedAmount) &&
     (isCrypto
       ? parsedAmount >= 1 && parsedAmount <= 1000
       : parsedAmount >= minLimit && parsedAmount <= maxLimit);
 
-  const handleHeaderBack = () => {
-    if (mode === 'deposit' && depositStep === 'pay') {
-      setDepositStep('amount');
-      setFeedback(null);
-      return;
+  const isAmountOutOfRange = hasAmountInput && !isAmountValid;
+
+  const cleanPayer = payerNumber.trim();
+  const isPayerValid = isCrypto
+    ? cleanPayer.replace(/[^a-zA-Z0-9]/g, '').length >= 6
+    : cleanPayer.replace(/\D/g, '').length >= 10 && cleanPayer.replace(/\D/g, '').length <= 13;
+
+  const canDepositNow = isAmountValid && isPayerValid;
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setPayerNumber(text.trim());
+        setFeedback(null);
+      }
+    } catch {
+      setFeedback({
+        kind: 'err',
+        text: 'Clipboard access blocked — please type or paste manually.',
+      });
     }
-    if (showMobileHistory) {
-      setShowMobileHistory(false);
-      return;
-    }
-    if (onBackToGame) onBackToGame();
   };
 
-  const handleContinueToPayment = () => {
+  const handleCopyCryptoAddress = async () => {
+    const addr = (settings.cryptoWalletAddress || '').trim();
+    if (!addr) return;
+    try {
+      await navigator.clipboard.writeText(addr);
+      setCopiedCryptoAddr(true);
+      setTimeout(() => setCopiedCryptoAddr(false), 2000);
+    } catch {
+      setFeedback({
+        kind: 'err',
+        text: 'Clipboard blocked — please copy the wallet address manually.',
+      });
+    }
+  };
+
+  const handlePasteTxId = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setCryptoTxId(text.trim());
+        setFeedback(null);
+      }
+    } catch {
+      setFeedback({
+        kind: 'err',
+        text: 'Clipboard access blocked — please paste TxID manually.',
+      });
+    }
+  };
+
+  const handleDirectCryptoDeposit = async () => {
+    if (submittingCrypto) return;
+    setSubmittingCrypto(true);
+    setFeedback(null);
+    try {
+      const refText = cryptoTxId.trim()
+        ? `${selectedCoin} · $${parsedAmount} · ${cryptoTxId.trim()}`
+        : `${selectedCoin} · $${parsedAmount} · Address Deposit`;
+      const res = await apiRequest<{
+        transaction: WalletTransaction;
+        balance: number;
+        user?: PublicUser;
+      }>('/api/wallet/deposit', {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: parsedPkrEquivalent,
+          usdAmount: parsedAmount,
+          method: 'Crypto',
+          channel: selectedCoin,
+          accountName: (user.name || selectedCoin).trim(),
+          accountNumber: cleanPayer,
+          reference: refText,
+        }),
+      });
+      onBalanceUpdate(res.balance, res.user);
+      setTransactions((prev) => [
+        res.transaction,
+        ...prev.filter((t) => t.id !== res.transaction.id),
+      ]);
+      setAmount('');
+      setCryptoTxId('');
+      setFeedback({
+        kind: 'ok',
+        text: `${selectedCoin} deposit request ($${parsedAmount}) submitted! Status will update to Successful once verified.`,
+      });
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Could not submit crypto deposit request.',
+      });
+    } finally {
+      setSubmittingCrypto(false);
+    }
+  };
+
+  const handleOpenCheckout = () => {
     setFeedback(null);
     if (!isAmountValid) {
       setFeedback({
         kind: 'err',
         text: isCrypto
-          ? 'Crypto deposit limit is $1 to $1,000 USD.'
-          : `Please enter an amount between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
+          ? 'Limit $1–$1,000 USD.'
+          : `Limit Rs ${minLimit.toLocaleString('en-PK')}–${maxLimit.toLocaleString('en-PK')}.`,
       });
       return;
     }
-    setDepositStep('pay');
-  };
-
-  const handleSubmitDeposit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFeedback(null);
-
-    if (!isAmountValid) {
+    if (!isPayerValid) {
       setFeedback({
         kind: 'err',
         text: isCrypto
-          ? 'Crypto deposit limit is $1 to $1,000 USD.'
-          : `Amount must be between Rs ${minLimit.toLocaleString('en-PK')} and Rs ${maxLimit.toLocaleString('en-PK')}.`,
+          ? 'Enter your valid crypto wallet address or Pay ID.'
+          : 'Enter your 11-digit mobile wallet number (e.g. 03001234567).',
       });
-      return;
-    }
-    if (!accountName.trim() || accountName.trim().length < 2) {
-      setFeedback({ kind: 'err', text: isCrypto ? 'Enter your wallet label or name.' : 'Enter the account holder name you paid from.' });
       return;
     }
     if (isCrypto) {
-      if (!accountNumber.trim() || accountNumber.replace(/[^a-zA-Z0-9]/g, '').length < 6) {
-        setFeedback({ kind: 'err', text: 'Enter your sender crypto wallet address or Pay ID.' });
-        return;
-      }
-    } else if (!accountNumber.trim() || accountNumber.replace(/\D/g, '').length < 8) {
-      setFeedback({ kind: 'err', text: 'Enter a valid account / mobile number.' });
+      void handleDirectCryptoDeposit();
       return;
     }
+    const generated = `210${Date.now().toString().slice(-12)}${Math.floor(10 + Math.random() * 89)}`;
+    setOrderNumber(generated);
+    setSubmittedTx(null);
+    setCheckMessage(null);
+    setCheckoutOpen(true);
+  };
 
-    setSubmitting(true);
+  const handleConfirmAccount = async (confirmedPayer: string) => {
+    if (confirmingOrder || submittedTx) return;
+    setConfirmingOrder(true);
+    setCheckMessage(null);
     try {
+      setPayerNumber(confirmedPayer);
       const res = await apiRequest<{
         transaction: WalletTransaction;
         balance: number;
@@ -348,106 +418,70 @@ export function WalletView({
         body: JSON.stringify({
           amount: parsedPkrEquivalent,
           usdAmount: isCrypto ? parsedAmount : undefined,
-          method,
-          accountName: accountName.trim(),
-          accountNumber: accountNumber.trim(),
-          reference: reference.trim(),
+          method: activeMethod,
+          channel: activeAccount.channelTitle,
+          accountName: (user.name || activeAccount.label).trim(),
+          accountNumber: confirmedPayer,
+          reference: isCrypto
+            ? cryptoTxId.trim() || `${activeAccount.channelTitle} · #${orderNumber.slice(-6)}`
+            : `${activeAccount.channelTitle} · #${orderNumber.slice(-6)}`,
         }),
       });
       onBalanceUpdate(res.balance, res.user);
+      setSubmittedTx(res.transaction);
       setTransactions((prev) => [
         res.transaction,
         ...prev.filter((t) => t.id !== res.transaction.id),
       ]);
-      setLastSubmittedTx(res.transaction);
-      setReference('');
-      setDepositStep('done');
     } catch (err) {
       setFeedback({
         kind: 'err',
-        text: err instanceof Error ? err.message : 'Deposit submission failed.',
+        text: err instanceof Error ? err.message : 'Could not create deposit order.',
       });
+      setCheckoutOpen(false);
     } finally {
-      setSubmitting(false);
+      setConfirmingOrder(false);
     }
   };
 
-  const startAnotherDeposit = () => {
-    setFeedback(null);
-    setAmount('');
-    setDepositStep('amount');
-    setLastSubmittedTx(null);
+  const handleCheckResult = async () => {
+    if (checkingResult) return;
+    setCheckingResult(true);
+    setCheckMessage(null);
+    try {
+      const [meRes, latestTxs] = await Promise.all([
+        apiRequest<{ user?: PublicUser }>('/api/auth/me').catch(() => null),
+        loadTransactions(),
+      ]);
+      if (meRes?.user) {
+        onBalanceUpdate(meRes.user.balance, meRes.user);
+      }
+      if (submittedTx) {
+        const updated = latestTxs.find((t) => t.id === submittedTx.id);
+        if (updated) {
+          setSubmittedTx(updated);
+          if (updated.status === 'pending') {
+            setCheckMessage(
+              'Order received! Waiting for Admin verification — balance updates live once marked Successful.'
+            );
+          }
+        }
+      }
+    } finally {
+      setCheckingResult(false);
+    }
   };
 
-  const historyList = (
-    <div className="rounded-2xl bg-[#1A1A1E] border border-[#2C2C32] p-4 sm:p-5">
-      <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[#2C2C32]">
-        <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
-          <History className="w-4 h-4 text-[#F5B942]" />
-          Deposit &amp; Withdraw History
-        </h2>
-        <span className="text-xs font-mono text-neutral-400 tabular-nums">
-          {transactions.length} records
-        </span>
-      </div>
+  const handleDoneCheckout = () => {
+    setCheckoutOpen(false);
+    setSubmittedTx(null);
+    setCheckMessage(null);
+    setAmount('');
+    setCryptoTxId('');
+    void loadTransactions();
+  };
 
-      {loadingTx ? (
-        <p className="text-xs text-neutral-400 py-8 text-center">Loading history...</p>
-      ) : transactions.length === 0 ? (
-        <p className="text-xs text-neutral-500 py-8 text-center">
-          No deposit or withdrawal requests yet.
-        </p>
-      ) : (
-        <div className="divide-y divide-[#28282E] max-h-[520px] overflow-y-auto pr-1">
-          {transactions.map((tx) => (
-            <div key={tx.id} className="py-3 flex items-start justify-between gap-3 text-sm">
-              <div className="flex items-start gap-2.5 min-w-0">
-                <div className="min-w-0">
-                  <div className="font-semibold text-white flex items-center gap-1.5 text-xs sm:text-sm">
-                    <span className="capitalize">{tx.type}</span>
-                    <span aria-hidden="true" className="text-neutral-600">·</span>
-                    <span className="text-xs text-neutral-300 font-normal truncate">
-                      {tx.method}
-                    </span>
-                  </div>
-                  <div className="text-xs text-neutral-400 mt-0.5 truncate">
-                    {tx.accountName} · <span className="font-mono">{tx.accountNumber}</span>
-                  </div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5 font-mono truncate">
-                    {tx.reference} ·{' '}
-                    {new Date(tx.createdAt).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </div>
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <div
-                  className={`font-mono font-bold text-xs sm:text-sm tabular-nums ${
-                    tx.type === 'deposit' ? 'text-[#F5B942]' : 'text-rose-400'
-                  }`}
-                >
-                  {tx.type === 'deposit' ? '+' : '−'}Rs {tx.amount.toLocaleString('en-PK')}
-                </div>
-                <div
-                  className={`text-[11px] capitalize font-semibold mt-0.5 ${
-                    tx.status === 'approved'
-                      ? 'text-[#4ADE80]'
-                      : tx.status === 'rejected'
-                      ? 'text-rose-400'
-                      : 'text-[#F5B942]'
-                  }`}
-                >
-                  {tx.status === 'pending' ? 'Pending' : tx.status}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const depositRecords = transactions.filter((t) => t.type === 'deposit');
 
   if (mode === 'withdraw') {
     return (
@@ -480,583 +514,726 @@ export function WalletView({
   }
 
   return (
-    <div className="min-h-[calc(100vh-3rem)] bg-[#121214] text-white">
-      {/* Compact Dark Deposit Top Bar (matching reference layout) */}
-      <div className="sticky top-12 z-20 h-12 bg-[#161619]/95 backdrop-blur border-b border-[#26262C] px-3 sm:px-5 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={handleHeaderBack}
-          aria-label="Back"
-          className="w-9 h-9 rounded-lg hover:bg-white/5 flex items-center justify-center text-neutral-200 cursor-pointer shrink-0"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-
-        <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-white">
-          {mode === 'deposit' ? 'Deposit' : 'Withdraw'}
-        </h1>
-
-        <button
-          type="button"
-          onClick={() => setShowMobileHistory((v) => !v)}
-          aria-label="Toggle History"
-          title="Request History"
-          className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
-            showMobileHistory
-              ? 'bg-[#F5B942]/20 text-[#F5B942]'
-              : 'hover:bg-white/5 text-neutral-200'
-          }`}
-        >
-          <History className="w-5 h-5" />
-        </button>
-      </div>
-
-      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-5 items-start">
-        {/* LEFT COLUMN: Deposit / Withdraw Flow */}
-        <div className="space-y-4">
-          {/* Balance Strip (Pakistan flag + gold balance + refresh icon) */}
-          <div className="flex items-center gap-2.5">
-            <span className="text-sm text-neutral-300 font-medium">Balance</span>
-            <div className="inline-flex items-center gap-2 px-2 py-1 rounded-full bg-[#1C1C20] border border-[#2C2C32]">
-              <PakistanFlagIcon />
-              <span className="font-mono text-sm font-bold text-[#F5B942] tabular-nums">
-                {user.balance.toLocaleString('en-PK', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </span>
-              <button
-                type="button"
-                onClick={handleRefreshBalance}
-                aria-label="Refresh balance"
-                title="Refresh balance"
-                className="w-5 h-5 rounded-full bg-[#2A2A31] hover:bg-[#383842] flex items-center justify-center text-neutral-200 cursor-pointer"
-              >
-                <RefreshCw
-                  className={`w-3 h-3 ${refreshingBalance ? 'animate-spin' : ''}`}
-                />
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile History Drawer when tapped */}
-          {showMobileHistory && <div className="lg:hidden">{historyList}</div>}
-
-          {/* Underline Mode Tabs (matching "Online deposit" tab style) */}
-          <div className="flex items-center gap-6 border-b border-[#27272D]">
+    <div className="min-h-screen bg-[#0D0D10] text-white pb-28">
+      {/* Top Header */}
+      <div className="sticky top-0 z-20 bg-[#141418]/95 backdrop-blur border-b border-white/[0.07]">
+        <div className="max-w-lg mx-auto h-13 px-3 sm:px-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => {
-                setMode('deposit');
-                setFeedback(null);
-              }}
-              className="pb-2.5 inline-flex items-center gap-2 text-sm font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 text-white border-white"
+              onClick={() => (onBackToGame ? onBackToGame() : undefined)}
+              aria-label="Back"
+              className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer shrink-0"
             >
-              <Smartphone className="w-4 h-4 text-[#F5B942]" />
-              Online deposit
+              <ArrowLeft className="w-5 h-5" />
             </button>
+            <h1 className="font-display text-base font-bold text-white truncate">Deposit</h1>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setMode('withdraw');
                 setFeedback(null);
               }}
-              className="pb-2.5 inline-flex items-center gap-2 text-sm font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 text-neutral-400 border-transparent hover:text-neutral-200"
+              className="h-8 px-2.5 rounded-full bg-[#22232A] border border-white/10 hover:border-[#F5B942]/50 text-[11px] font-bold text-neutral-200 inline-flex items-center gap-1 cursor-pointer"
             >
-              <ArrowUpRight className="w-4 h-4 text-[#F5B942]" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#F5B942]" />
               Withdraw
             </button>
-          </div>
-
-          {/* ===================================================== */}
-          {/* ONLINE DEPOSIT: STEP 1 (Screenshot-Inspired Selector)  */}
-          {/* ===================================================== */}
-          {mode === 'deposit' && depositStep === 'amount' && (
-            <div className="space-y-4">
-              {/* Payment Method Grid (QR Wallet, JazzCash, Easypaisa, SadaPay, NayaPay) */}
-              <div className="space-y-2.5">
-                <h2 className="text-sm font-bold text-white">Payment method</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {DEPOSIT_METHODS.map((m) => {
-                    const active = method === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => {
-                          setMethod(m.id);
-                          setFeedback(null);
-                        }}
-                        className={`min-h-[54px] px-2.5 py-2 rounded-lg border flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#212126] border-white text-white'
-                            : 'bg-[#1A1A1E] border-[#2E2E35] text-neutral-200 hover:border-neutral-500'
-                        }`}
-                      >
-                        <MethodBadge id={m.id} />
-                        <span className="text-sm font-semibold truncate">{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Horizontal Channel Sub-Cards */}
-              <div className="grid grid-cols-2 gap-2">
-                {CHANNELS.map((ch) => {
-                  const active = channel === ch.id;
-                  return (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      onClick={() => setChannel(ch.id)}
-                      className={`min-h-[58px] px-2 py-2 rounded-lg border text-center flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#212126] border-white text-white'
-                          : 'bg-[#1A1A1E] border-[#2E2E35] text-neutral-300 hover:border-neutral-500'
-                      }`}
-                    >
-                      <span className="text-xs font-bold truncate max-w-full">
-                        {ch.label}
-                      </span>
-                      <span className="text-[10px] font-mono text-neutral-400 mt-0.5 truncate max-w-full tabular-nums">
-                        {limitText}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Deposit Amount Header + Gold Notice Box */}
-              <div className="space-y-2.5 pt-1">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <label
-                    htmlFor="deposit-amount-input"
-                    className="text-sm font-bold text-white whitespace-nowrap shrink-0"
-                  >
-                    Deposit amount
-                  </label>
-                  <div className="flex-1 rounded-md border border-[#6E5622] bg-[#241E11] px-2.5 py-1.5 text-[11px] text-[#E6C775] leading-snug">
-                    {isCrypto
-                      ? `Crypto limit: $1 to $1,000 USD · Live rate $1 = Rs ${cryptoRate}`
-                      : 'Send payment via QR or account number, then enter your sender details and TID.'}
-                  </div>
-                </div>
-
-                {/* Amount Input Box (USD for Crypto, PKR for local wallets) */}
-                <div
-                  className={`h-13 rounded-lg border px-3.5 flex items-center gap-2.5 transition-colors ${
-                    isAmountValid
-                      ? 'bg-[#1B1F19] border-[#F5B942]'
-                      : 'bg-[#22191A] border-[#7D3A3A]'
-                  }`}
-                >
-                  <span className="text-sm font-bold text-white shrink-0">
-                    {isCrypto ? '$' : 'Rs'}
-                  </span>
-                  <input
-                    id="deposit-amount-input"
-                    type="number"
-                    inputMode="decimal"
-                    step={isCrypto ? '0.01' : '1'}
-                    min={isCrypto ? 1 : minLimit}
-                    max={isCrypto ? 1000 : maxLimit}
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
-                      setFeedback(null);
-                    }}
-                    placeholder={
-                      isCrypto
-                        ? 'Min $1 ~ Max $1,000 USD'
-                        : `Min ${minLimit.toLocaleString('en-PK')}~Max ${maxLimit.toLocaleString('en-PK')}`
-                    }
-                    className="w-full bg-transparent font-mono text-base font-bold text-white placeholder:text-neutral-500 placeholder:font-normal focus:outline-none tabular-nums"
-                  />
-                  {isCrypto && isAmountValid && (
-                    <span className="text-xs font-mono text-[#26A17B] font-bold whitespace-nowrap shrink-0">
-                      ≈ Rs {parsedPkrEquivalent.toLocaleString('en-PK')}
-                    </span>
-                  )}
-                </div>
-
-                {/* 4x2 Quick Amount Grid */}
-                <div className="grid grid-cols-4 gap-2 pt-0.5">
-                  {presets.map((p) => {
-                    const selected = Number(amount) === p && amount !== '';
-                    return (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => {
-                          setAmount(String(p));
-                          setFeedback(null);
-                        }}
-                        className={`min-h-[54px] rounded-lg border px-1 py-1.5 flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                          selected
-                            ? 'bg-[#2B2415] border-[#F5B942] text-white'
-                            : 'bg-[#1E1E22] border-[#2C2C33] text-white hover:border-neutral-500'
-                        }`}
-                      >
-                        <span className="font-mono text-sm font-bold tabular-nums leading-tight">
-                          {isCrypto ? `$${p}` : p.toLocaleString('en-PK')}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#F5B942] mt-0.5 leading-tight">
-                          {isCrypto ? 'USD' : 'PKR'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {feedback && (
-                <div className="px-3.5 py-2.5 rounded-lg bg-[#E5092F]/15 border border-[#E5092F]/40 text-xs text-rose-200">
-                  {feedback.text}
-                </div>
-              )}
-
-              {/* Primary Bottom CTA */}
+            {onOpenSupport && (
               <button
                 type="button"
-                onClick={handleContinueToPayment}
-                className={`w-full h-12 rounded-lg font-display font-bold text-sm transition-colors cursor-pointer ${
-                  isAmountValid
-                    ? 'bg-gradient-to-r from-[#F5B942] to-[#E29B1A] text-[#111214] hover:brightness-110 shadow-[0_6px_18px_rgba(245,185,66,0.25)]'
-                    : 'bg-[#6D6D72] text-[#1B1B1E] hover:bg-[#7A7A80]'
-                }`}
+                onClick={onOpenSupport}
+                aria-label="Support"
+                className="w-8 h-8 rounded-full bg-[#22232A] border border-white/10 hover:border-white/25 flex items-center justify-center text-neutral-200 cursor-pointer"
               >
-                Deposit Now
+                <Headphones className="w-4 h-4" />
               </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowRecordsDrawer(true)}
+              aria-label="Deposit Records"
+              className="relative w-8 h-8 rounded-full bg-[#22232A] border border-white/10 hover:border-white/25 flex items-center justify-center text-neutral-200 cursor-pointer"
+            >
+              <History className="w-4 h-4" />
+              {depositRecords.some((t) => t.status === 'pending') && (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF8C1A] border-2 border-[#141418]" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-lg mx-auto px-3 sm:px-4 pt-3.5 space-y-4">
+        {/* Live Balance Row */}
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-neutral-400">Balance</span>
+            <span className="w-4 h-4 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center">
+              <span className="w-2 h-2 rounded-full bg-[#4ADE80]" />
+            </span>
+            <span className="font-mono text-lg font-black text-[#F5B942] tabular-nums">
+              {user.balance.toLocaleString('en-PK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefreshBalance}
+            aria-label="Refresh balance"
+            className="w-8 h-8 rounded-full bg-[#1C1D22] border border-white/10 hover:border-[#F5B942]/50 flex items-center justify-center text-neutral-300 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshingBalance ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+
+        {/* Two Primary Tabs: Online deposit | Crypto */}
+        <div className="grid grid-cols-2 border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              setDepositTab('online');
+              setAmount('');
+              setFeedback(null);
+            }}
+            className={`relative py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+              depositTab === 'online' ? 'text-white' : 'text-neutral-500 hover:text-neutral-300'
+            }`}
+          >
+            <span className="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center">
+              <QrCode className="w-3.5 h-3.5 text-[#F5B942]" />
+            </span>
+            <span>Online deposit</span>
+            <span className="px-1.5 py-0.5 rounded bg-[#E56A00] text-[9px] font-black text-white leading-none">
+              QR
+            </span>
+            {depositTab === 'online' && (
+              <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-[#FF8C1A]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDepositTab('crypto');
+              setAmount('');
+              setFeedback(null);
+            }}
+            className={`relative py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+              depositTab === 'crypto' ? 'text-white' : 'text-neutral-500 hover:text-neutral-300'
+            }`}
+          >
+            <span className="w-5 h-5 rounded-full bg-[#26A17B] flex items-center justify-center text-[11px] font-black text-white">
+              ₮
+            </span>
+            <span>Crypto</span>
+            <span className="px-1.5 py-0.5 rounded bg-[#26A17B] text-[9px] font-black text-white leading-none">
+              $1–1K
+            </span>
+            {depositTab === 'crypto' && (
+              <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-[#26A17B]" />
+            )}
+          </button>
+        </div>
+
+        {/* Payment Method Section */}
+        {depositTab === 'online' ? (
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-neutral-300">Payment method</div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {ONLINE_METHODS.map((m) => {
+                const selected = onlineMethod === m.id;
+                const hasQr =
+                  m.id === 'JazzCash'
+                    ? Boolean(settings.jazzCashQrUrl)
+                    : m.id === 'EasyPaisa'
+                    ? Boolean(settings.easyPaisaQrUrl)
+                    : m.id === 'SadaPay'
+                    ? Boolean(settings.sadaPayQrUrl)
+                    : Boolean(settings.nayaPayQrUrl);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      setOnlineMethod(m.id);
+                      setFeedback(null);
+                    }}
+                    className={`relative h-14 px-3 rounded-xl border flex items-center gap-2.5 transition-all cursor-pointer text-left ${
+                      selected
+                        ? 'bg-[#1D1C19] border-white shadow-[0_0_0_1px_rgba(255,255,255,0.5)]'
+                        : 'bg-[#18191D] border-white/10 hover:border-white/25'
+                    }`}
+                  >
+                    <MethodLogoSquare id={m.id} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white truncate">{m.label}</div>
+                      <div className="text-[10px] text-neutral-400 flex items-center gap-1">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            hasQr ? 'bg-[#4ADE80]' : 'bg-amber-400'
+                          }`}
+                        />
+                        <span>QR Code</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* QR-ONLY Channel Box for Selected Wallet */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="rounded-xl bg-[#1C1D22] border border-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <QrCode className="w-3.5 h-3.5 text-[#F5B942]" />
+                    {activeAccount.channelTitle}
+                  </div>
+                  <div className="text-[11px] text-neutral-400 font-mono mt-0.5">
+                    Rs {minLimit.toLocaleString('en-PK')}–{maxLimit.toLocaleString('en-PK')}
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-[#4ADE80]">
+                  {activeAccount.qrUrl ? '● QR Live' : '● Ready'}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold text-neutral-300">Trending coins</div>
+              <span className="text-[10px] font-semibold text-emerald-300">
+                Address Only · No QR
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {TRENDING_COINS.map((coin) => {
+                const selected = selectedCoin === coin.id;
+                return (
+                  <button
+                    key={coin.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCoin(coin.id);
+                      setFeedback(null);
+                    }}
+                    className={`relative h-12 px-2.5 rounded-xl border flex items-center gap-2 transition-all cursor-pointer text-left ${
+                      selected
+                        ? 'bg-[#16221E] border-[#26A17B] shadow-[0_0_0_1px_rgba(38,161,123,0.45)]'
+                        : 'bg-[#18191D] border-white/10 hover:border-white/25'
+                    }`}
+                  >
+                    <span
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black shrink-0"
+                      style={{ backgroundColor: coin.color }}
+                    >
+                      {coin.symbol}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-white truncate leading-tight flex items-center gap-1">
+                        <span>{coin.label}</span>
+                        {coin.hot && (
+                          <span className="text-[8px] font-black px-1 py-0.5 rounded bg-[#F5B942]/20 text-[#F5B942] leading-none">
+                            HOT
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] font-mono text-neutral-400 truncate leading-tight mt-0.5">
+                        {coin.network}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Deposit Wallet Address Box (Address Only) */}
+            <div className="rounded-xl bg-[#16221E] border border-[#26A17B]/60 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Wallet className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                  <span className="text-xs font-bold text-white truncate">
+                    {selectedCoin} Deposit Address
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono text-emerald-300 shrink-0">
+                  $1 = Rs {cryptoRate}
+                </span>
+              </div>
+
+              <div className="rounded-lg bg-[#0F1714] border border-white/10 p-2.5 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs text-white break-all select-all min-w-0">
+                  {settings.cryptoWalletAddress || 'Admin has not set wallet address yet.'}
+                </span>
+                {settings.cryptoWalletAddress && (
+                  <button
+                    type="button"
+                    onClick={handleCopyCryptoAddress}
+                    className="h-8 px-2.5 rounded-lg bg-[#26A17B] hover:bg-[#1f8a69] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    {copiedCryptoAddr ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <p className="text-[11px] text-neutral-300 leading-snug">
+                Copy this address, send <strong className="text-white">{selectedCoin}</strong> ($1–$1,000 USD), then paste your sending address below.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Deposit Amount Input */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-neutral-300">Deposit amount</span>
+            <span className="font-mono text-[11px] text-neutral-400">
+              {isCrypto
+                ? 'Limit $1–$1,000 USD'
+                : `Limit Rs ${minLimit.toLocaleString('en-PK')}–${maxLimit.toLocaleString('en-PK')}`}
+            </span>
+          </div>
+
+          <div
+            className={`h-12 rounded-xl bg-[#16171B] border px-3.5 flex items-center gap-2 transition-colors ${
+              isAmountOutOfRange
+                ? 'border-rose-500'
+                : isAmountValid
+                ? 'border-[#4ADE80]'
+                : 'border-white/15 focus-within:border-[#F5B942]'
+            }`}
+          >
+            <span className="font-bold text-sm text-neutral-300 shrink-0">
+              {isCrypto ? '$' : 'Rs'}
+            </span>
+            <input
+              type="number"
+              min={isCrypto ? 1 : minLimit}
+              max={isCrypto ? 1000 : maxLimit}
+              step={isCrypto ? '0.01' : '1'}
+              value={amount}
+              onChange={(e) => {
+                setAmount(e.target.value);
+                setFeedback(null);
+              }}
+              placeholder={
+                isCrypto
+                  ? 'Min $1 – Max $1,000 USD'
+                  : `Min ${minLimit.toLocaleString('en-PK')}–Max ${maxLimit.toLocaleString('en-PK')}`
+              }
+              className="flex-1 bg-transparent font-mono text-base font-bold text-white placeholder:text-neutral-500 placeholder:text-xs placeholder:font-sans focus:outline-none min-w-0"
+            />
+            {amount && (
+              <button
+                type="button"
+                onClick={() => setAmount('')}
+                aria-label="Clear amount"
+                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-neutral-300 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {isAmountOutOfRange && (
+            <div className="text-[11px] font-semibold text-rose-400 flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {isCrypto
+                ? 'Limit $1–$1,000 USD'
+                : `Limit Rs ${minLimit.toLocaleString('en-PK')}–${maxLimit.toLocaleString('en-PK')}`}
             </div>
           )}
 
-          {/* ===================================================== */}
-          {/* ONLINE DEPOSIT: STEP 2 (QR + Account + Screenshot)     */}
-          {/* ===================================================== */}
-          {mode === 'deposit' && depositStep === 'pay' && (
-            <form onSubmit={handleSubmitDeposit} className="space-y-4">
-              {/* Summary Strip */}
-              <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] px-4 py-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <MethodBadge id={method} />
-                  <div className="min-w-0">
-                    <div className="text-xs text-neutral-400 truncate">
-                      {activeAccount.title} · {CHANNELS.find((c) => c.id === channel)?.label}
-                    </div>
-                    <div className="font-mono text-lg font-bold text-[#F5B942] tabular-nums">
-                      {isCrypto
-                        ? `$${parsedAmount.toFixed(2)} USD (≈ Rs ${parsedPkrEquivalent.toLocaleString('en-PK')})`
-                        : `Rs ${parsedAmount.toLocaleString('en-PK')}`}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDepositStep('amount');
-                    setFeedback(null);
-                  }}
-                  className="h-8 px-3 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-xs font-semibold text-white cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Change
-                </button>
+          {isAmountValid && (
+            <div className="space-y-1.5">
+              <div className="text-xs text-neutral-300 font-medium">
+                {isCrypto ? (
+                  <>
+                    You will receive ≈{' '}
+                    <span className="font-mono font-bold text-[#4ADE80]">
+                      {formatPKR(parsedPkrEquivalent, true)}
+                    </span>{' '}
+                    <span className="text-neutral-500">($1 = Rs {cryptoRate})</span>
+                  </>
+                ) : (
+                  <>
+                    Exact QR Deposit:{' '}
+                    <span className="font-mono font-bold text-[#4ADE80]">
+                      {formatPKR(parsedAmount)}
+                    </span>{' '}
+                    <span className="text-neutral-500">via {activeAccount.channelTitle}</span>
+                  </>
+                )}
               </div>
 
-              {/* Admin Receiving QR & Account Details */}
-              <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-4">
-                <div className="text-xs font-bold text-[#F5B942]">
-                  {isCrypto
-                    ? `Step 2: Send $${parsedAmount.toFixed(2)} USD to ${activeAccount.title}`
-                    : `Step 2: Send Rs ${parsedAmount.toLocaleString('en-PK')} to ${activeAccount.title}`}
-                </div>
-
-                {activeAccount.qrUrl ? (
-                  <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightbox({
-                          src: activeAccount.qrUrl!,
-                          title: `${activeAccount.title} QR Code`,
-                        })
-                      }
-                      className="relative bg-white p-2.5 rounded-xl shrink-0 cursor-pointer"
-                      title="Tap to zoom QR code"
-                    >
-                      <img
-                        src={activeAccount.qrUrl}
-                        alt={`${activeAccount.title} QR Code`}
-                        className="w-40 h-40 object-contain rounded-md"
-                      />
-                      <span className="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-black/75 text-white flex items-center justify-center">
-                        <ZoomIn className="w-4 h-4" />
-                      </span>
-                    </button>
-                    <div className="space-y-2 text-center sm:text-left w-full">
-                      <div className="text-xs font-semibold text-white">
-                        Scan QR code to pay Rs {parsedAmount.toLocaleString('en-PK')}
-                      </div>
-                      <p className="text-[11px] text-neutral-400">
-                        Open your JazzCash, Easypaisa, or banking app to scan or save this QR code.
-                      </p>
-                      <div className="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLightbox({
-                              src: activeAccount.qrUrl!,
-                              title: `${activeAccount.title} QR Code`,
-                            })
-                          }
-                          className="h-9 px-3 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <ZoomIn className="w-3.5 h-3.5" />
-                          Zoom QR
-                        </button>
-                        <a
-                          href={activeAccount.qrUrl}
-                          download={`${method.toLowerCase().replace(/\s+/g, '-')}-qr.png`}
-                          className="h-9 px-3 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-xs font-semibold text-[#F5B942] inline-flex items-center gap-1.5"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          Save QR
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-lg bg-[#121214] border border-[#2C2C32] px-3.5 py-3 flex items-center gap-2.5 text-xs text-neutral-400">
-                    <QrCode className="w-5 h-5 text-neutral-500 shrink-0" />
-                    <span>
-                      QR code not uploaded by Admin yet — please pay using the account details below.
+              {!user.firstDepositBonusClaimed && !user.hasDeposited && (() => {
+                const bonusCalc = calculateFirstDepositBonus(parsedPkrEquivalent);
+                if (bonusCalc.bonusAmount <= 0) return null;
+                return (
+                  <div className="rounded-xl bg-[#261E0D] border border-[#F5B942]/45 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-amber-200 font-semibold flex items-center gap-1.5">
+                      <Gift className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+                      First Deposit Bonus
+                    </span>
+                    <span className="font-mono font-bold text-[#4ADE80] shrink-0">
+                      +Rs {bonusCalc.bonusAmount.toLocaleString('en-PK')} → {formatPKR(bonusCalc.totalCredit, true)}
                     </span>
                   </div>
-                )}
-
-                {(activeAccount.subtitle || activeAccount.number) && (
-                  <div className="pt-3 border-t border-[#2C2C32] space-y-2.5">
-                    {activeAccount.subtitle && (
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[11px] text-neutral-400">Account Name</div>
-                          <div className="text-sm font-bold text-white">
-                            {activeAccount.subtitle}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => copyText('acc-name', activeAccount.subtitle)}
-                          className="h-8 px-3 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          {copiedKey === 'acc-name' ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
-                              Copied
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              Copy
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
-
-                    {activeAccount.number && (
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-[11px] text-neutral-400">Account / IBAN Number</div>
-                          <div className="font-mono text-base font-bold text-[#F5B942] truncate">
-                            {activeAccount.number}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => copyText('acc-num', activeAccount.number)}
-                          className="h-8 px-3 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          {copiedKey === 'acc-num' ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
-                              Copied
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              Copy
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* User Payment Proof Form */}
-              <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-4 space-y-3.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      {isCrypto ? 'Your Wallet Label / Name *' : 'Your Account Name *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={accountName}
-                      onChange={(e) => setAccountName(e.target.value)}
-                      placeholder={isCrypto ? 'e.g. Binance Wallet' : 'e.g. Ali Hassan'}
-                      className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                      {isCrypto ? 'Sender Wallet Address / Pay ID *' : 'Your Account Number *'}
-                    </label>
-                    <input
-                      type={isCrypto ? 'text' : 'tel'}
-                      required
-                      value={accountNumber}
-                      onChange={(e) => setAccountNumber(e.target.value)}
-                      placeholder={isCrypto ? 'T... / 0x... / Pay ID' : '03001234567'}
-                      className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-1.5">
-                    {isCrypto ? 'TxID / Transaction Hash (optional)' : 'Transaction ID / TID (optional)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    placeholder={isCrypto ? 'e.g. 8f2a...b9c1' : 'e.g. 0987654321'}
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#121214] border border-[#303038] text-sm font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#F5B942]"
-                  />
-                </div>
-              </div>
-
-              {feedback && (
-                <div
-                  className={`px-3.5 py-2.5 rounded-lg text-xs ${
-                    feedback.kind === 'ok'
-                      ? 'bg-[#28B800]/15 border border-[#28B800]/40 text-lime-200'
-                      : 'bg-[#E5092F]/15 border border-[#E5092F]/40 text-rose-200'
-                  }`}
-                >
-                  {feedback.text}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-12 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#E29B1A] hover:brightness-110 disabled:opacity-60 text-[#111214] font-display font-bold text-sm cursor-pointer transition-all"
-              >
-                {submitting
-                  ? 'Submitting Request...'
-                  : isCrypto
-                  ? `Submit Deposit · $${parsedAmount.toFixed(2)} USD`
-                  : `Submit Deposit Request · Rs ${parsedAmount.toLocaleString('en-PK')}`}
-              </button>
-            </form>
+                );
+              })()}
+            </div>
           )}
+        </div>
 
-          {/* ===================================================== */}
-          {/* ONLINE DEPOSIT: STEP 3 (Confirmation)                  */}
-          {/* ===================================================== */}
-          {mode === 'deposit' && depositStep === 'done' && lastSubmittedTx && (
-            <div className="rounded-xl bg-[#1A1A1E] border border-[#2C2C32] p-5 space-y-5">
-              <div className="text-center space-y-2">
-                <div className="w-12 h-12 rounded-full bg-[#F5B942]/15 border border-[#F5B942]/45 text-[#F5B942] mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h2 className="font-display text-xl font-bold text-white">
-                  {lastSubmittedTx.status === 'approved'
-                    ? 'Deposit Approved!'
-                    : 'Deposit Request Submitted'}
-                </h2>
-                <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                  {lastSubmittedTx.status === 'approved'
-                    ? `Rs ${lastSubmittedTx.amount.toLocaleString('en-PK')} has been added to your game balance.`
-                    : 'Your payment details and TID have been sent to Admin. Balance updates automatically once accepted.'}
-                </p>
-              </div>
-
-              <div className="rounded-lg bg-[#121214] border border-[#2C2C32] p-4 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Amount</span>
-                  <span className="font-mono font-bold text-[#F5B942]">
-                    Rs {lastSubmittedTx.amount.toLocaleString('en-PK')}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Method</span>
-                  <span className="font-semibold text-white">{lastSubmittedTx.method}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Sender</span>
-                  <span className="text-white text-right">
-                    {lastSubmittedTx.accountName} ·{' '}
-                    <span className="font-mono">{lastSubmittedTx.accountNumber}</span>
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Reference</span>
-                  <span className="font-mono text-neutral-200">{lastSubmittedTx.reference}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-400">Status</span>
-                  <span
-                    className={`font-bold capitalize ${
-                      lastSubmittedTx.status === 'approved'
-                        ? 'text-[#4ADE80]'
-                        : lastSubmittedTx.status === 'rejected'
-                        ? 'text-rose-400'
-                        : 'text-[#F5B942]'
+        {/* First Deposit Bonus Tiers Card (One-time only) */}
+        {!user.firstDepositBonusClaimed && !user.hasDeposited ? (
+          <div className="rounded-xl bg-[#181611] border border-[#F5B942]/35 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#F5B942] flex items-center gap-1.5">
+                <Gift className="w-4 h-4 shrink-0" />
+                First Deposit Bonus (One-Time Only)
+              </span>
+              <span className="text-[10px] font-bold text-amber-200">Up to Rs 1,800</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {FIRST_DEPOSIT_BONUS_TIERS.map((tier) => {
+                const activeTier =
+                  isAmountValid &&
+                  calculateFirstDepositBonus(parsedPkrEquivalent).matchedMinAmount === tier.minAmount;
+                return (
+                  <div
+                    key={tier.minAmount}
+                    className={`rounded-lg px-1.5 py-1 text-center border ${
+                      activeTier
+                        ? 'bg-[#2E2510] border-[#F5B942] text-white'
+                        : 'bg-[#121216] border-white/10 text-neutral-300'
                     }`}
                   >
-                    {lastSubmittedTx.status === 'pending'
-                      ? 'Waiting for Admin'
-                      : lastSubmittedTx.status}
+                    <div className="font-mono text-[10px] font-bold text-[#F5B942] leading-tight">
+                      {tier.label}
+                    </div>
+                    <div className="font-mono text-[9px] text-neutral-400 leading-tight">
+                      {tier.minAmount.toLocaleString('en-PK')}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[10px] text-neutral-400 leading-snug">
+              Sirf pehle Successful deposit par bonus milega (Rs 100 se Rs 25,000 tak). Uske baad deposits par koi bonus nahi hoga.
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-xl bg-[#141519] border border-white/10 px-3 py-2 flex items-center gap-2 text-[11px] text-neutral-400">
+            <Gift className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+            <span>First-time deposit bonus already used — next deposits carry no bonus.</span>
+          </div>
+        )}
+
+        {/* Quick Amount Grid */}
+        <div className="grid grid-cols-4 gap-x-2 gap-y-3 pt-1">
+          {presets.map((preset) => {
+            const active = parsedAmount === preset;
+            const eligibleForBonus = !user.firstDepositBonusClaimed && !user.hasDeposited;
+            const pkrValue = isCrypto ? preset * cryptoRate : preset;
+            const bonusAmt = eligibleForBonus
+              ? isCrypto
+                ? calculateFirstDepositBonus(pkrValue).bonusAmount
+                : getPresetBonusAmount(preset)
+              : null;
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setAmount(String(preset));
+                  setFeedback(null);
+                }}
+                className={`relative h-13 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#26231A] border-[#F5B942] text-[#F5B942]'
+                    : 'bg-[#18191D] border-white/10 hover:border-white/25 text-white'
+                }`}
+              >
+                {bonusAmt && bonusAmt > 0 ? (
+                  <span className="absolute -top-2 right-1 px-1.5 py-0.5 rounded-md bg-[#E5092F] text-[9px] font-black font-mono text-white leading-none shadow-sm whitespace-nowrap">
+                    +{bonusAmt.toLocaleString('en-PK')}
                   </span>
+                ) : null}
+                <span className="font-mono text-xs sm:text-sm font-extrabold tabular-nums">
+                  {isCrypto ? `$${preset}` : preset.toLocaleString('en-PK')}
+                </span>
+                <span className="text-[9px] text-neutral-400 font-semibold leading-none mt-0.5">
+                  {isCrypto ? 'USD' : 'QR'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Share Friend Shortcut */}
+        {onOpenInvite && (
+          <button
+            type="button"
+            onClick={onOpenInvite}
+            className="w-full rounded-xl bg-gradient-to-r from-[#1A2218] to-[#171C22] border border-[#4ADE80]/30 hover:border-[#4ADE80]/60 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-lg bg-[#4ADE80]/15 flex items-center justify-center text-[#4ADE80] shrink-0">
+                <UserPlus className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-white truncate">
+                  Share Friend · Earn Rs 600+ Bonus
+                </div>
+                <div className="text-[10px] text-neutral-400 truncate">
+                  Level-up bonus on friend&apos;s first link signup deposit (min Rs 600)
                 </div>
               </div>
+            </div>
+            <span className="text-[11px] font-bold text-[#4ADE80] shrink-0">Invite →</span>
+          </button>
+        )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {onBackToGame && (
-                  <button
-                    type="button"
-                    onClick={onBackToGame}
-                    className="h-11 rounded-lg bg-[#E5092F] hover:bg-[#C8082A] text-white font-display font-bold text-sm cursor-pointer"
-                  >
-                    Back to Game
-                  </button>
-                )}
+        {/* QR Deposit Guide Accordion (Online QR Only — Timer shown on checkout page) */}
+        {!isCrypto && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => setPromoOpen((v) => !v)}
+              className="w-full h-11 px-3.5 rounded-xl bg-[#18191D] border border-white/10 flex items-center justify-between text-xs font-semibold text-neutral-200 cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#4ADE80]" />
+                {activeAccount.channelTitle} — Scan &amp; Pay Only
+              </span>
+              {promoOpen ? (
+                <ChevronUp className="w-4 h-4 text-neutral-400" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-neutral-400" />
+              )}
+            </button>
+
+            {promoOpen && (
+              <div className="rounded-xl bg-[#14151A] border border-white/10 p-3.5 text-xs text-neutral-300 space-y-1.5 leading-relaxed">
+                <p>1. Enter amount and your {activeAccount.label} number below.</p>
+                <p>2. Tap <strong>Deposit Now</strong> to open the live QR payment screen.</p>
+                <p>3. Save the QR code, scan inside your {activeAccount.label} app, and pay the exact amount.</p>
+                <p>4. Tap <strong>Check payment result</strong> — once Admin marks it Successful, your balance updates live.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Payer Mobile / Crypto Address Input */}
+        <div className="space-y-2 pt-1">
+          <div className="text-xs text-center text-neutral-400 font-medium">
+            Enter payer info for proper crediting
+          </div>
+          <label className="block text-xs font-bold text-neutral-200">
+            <span className="text-rose-400">*</span>{' '}
+            {isCrypto ? 'Your wallet address / Pay ID' : "Payer's mobile wallet number"}
+          </label>
+          <div className="h-12 rounded-xl bg-[#16171B] border border-white/15 focus-within:border-[#F5B942] px-3 flex items-center gap-2">
+            <input
+              type="text"
+              value={payerNumber}
+              onChange={(e) => {
+                setPayerNumber(e.target.value);
+                setFeedback(null);
+              }}
+              placeholder={
+                isCrypto ? 'T... / 0x... / Binance Pay ID' : '11-digit wallet number (03XXXXXXXXX)'
+              }
+              className="flex-1 bg-transparent font-mono text-sm text-white placeholder:text-neutral-500 placeholder:font-sans placeholder:text-xs focus:outline-none min-w-0"
+            />
+            <button
+              type="button"
+              onClick={handlePaste}
+              className="h-8 px-2.5 rounded-lg bg-[#25262E] hover:bg-[#32343F] text-[11px] font-bold text-neutral-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5 text-[#F5B942]" />
+              Paste
+            </button>
+          </div>
+
+          {isCrypto && (
+            <div className="space-y-1 pt-1">
+              <label className="block text-[11px] font-semibold text-neutral-400">
+                Transaction Hash / TxID (optional)
+              </label>
+              <div className="h-10 rounded-xl bg-[#16171B] border border-white/10 focus-within:border-[#26A17B] px-3 flex items-center gap-2">
+                <input
+                  type="text"
+                  value={cryptoTxId}
+                  onChange={(e) => setCryptoTxId(e.target.value)}
+                  placeholder="Paste TxID after sending"
+                  className="flex-1 bg-transparent font-mono text-xs text-white placeholder:text-neutral-500 focus:outline-none min-w-0"
+                />
                 <button
                   type="button"
-                  onClick={startAnotherDeposit}
-                  className="h-11 rounded-lg bg-[#28282F] hover:bg-[#34343D] text-white font-semibold text-sm cursor-pointer"
+                  onClick={handlePasteTxId}
+                  className="h-7 px-2 rounded-lg bg-[#25262E] hover:bg-[#32343F] text-[10px] font-bold text-neutral-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
-                  New Deposit
+                  <ClipboardPaste className="w-3 h-3 text-[#4ADE80]" />
+                  Paste
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* RIGHT COLUMN (Desktop always visible) */}
-        <div className="hidden lg:block">{historyList}</div>
+        {/* Inline Feedback */}
+        {feedback && (
+          <div
+            className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold border ${
+              feedback.kind === 'err'
+                ? 'bg-rose-500/10 border-rose-500/35 text-rose-300'
+                : 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
+
+        {/* 24/7 Online & Processing Time Notice */}
+        <div className="rounded-xl bg-[#15161B] border border-white/10 px-3.5 py-3 text-center space-y-1">
+          <div className="text-xs font-bold text-white">24/7 online</div>
+          <div className="text-[11px] font-mono text-white">
+            1m · 24h · 72h · 7 week
+          </div>
+          <p className="text-[11px] text-white leading-relaxed pt-0.5">
+            We will complete your deposit and withdrawal and send them to you shortly.
+          </p>
+        </div>
       </div>
 
-      <ImageLightbox
-        src={lightbox?.src || null}
-        title={lightbox?.title}
-        onClose={() => setLightbox(null)}
+      {/* Sticky Bottom Deposit Now Button */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 bg-[#141418]/95 backdrop-blur border-t border-white/10 px-3 sm:px-4 py-3">
+        <div className="max-w-lg mx-auto">
+          <button
+            type="button"
+            disabled={submittingCrypto}
+            onClick={handleOpenCheckout}
+            className={`w-full h-12 rounded-xl font-display font-extrabold text-sm transition-all cursor-pointer disabled:opacity-60 ${
+              canDepositNow
+                ? 'bg-gradient-to-r from-[#FF8C1A] to-[#F5B942] hover:brightness-110 text-[#111214] shadow-[0_6px_22px_rgba(245,185,66,0.3)]'
+                : 'bg-[#2C2D34] text-neutral-400 hover:bg-[#34363E]'
+            }`}
+          >
+            {submittingCrypto ? 'Submitting...' : 'Deposit Now'}
+          </button>
+        </div>
+      </div>
+
+      {/* Deposit Records Drawer */}
+      {showRecordsDrawer && (
+        <div className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full sm:max-w-md max-h-[82vh] bg-[#16171C] border border-white/10 rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
+            <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <History className="w-4 h-4 text-[#F5B942]" />
+                Deposit Records ({depositRecords.length})
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRecordsDrawer(false)}
+                className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-neutral-300 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+              {loadingTx ? (
+                <p className="text-xs text-neutral-400 text-center py-8">Loading records...</p>
+              ) : depositRecords.length === 0 ? (
+                <p className="text-xs text-neutral-400 text-center py-8">No deposit requests yet.</p>
+              ) : (
+                depositRecords.map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="rounded-xl bg-[#1D1E25] border border-white/10 p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white truncate">
+                        {tx.method} · {formatPKR(tx.amount)}
+                      </div>
+                      {tx.bonusAmount && tx.bonusAmount > 0 && tx.method !== 'First Deposit Bonus' && tx.method !== 'Invite Bonus' && (
+                        <div className="text-[10px] font-bold text-[#4ADE80] mt-0.5">
+                          +{formatPKR(tx.bonusAmount)} First Deposit Bonus
+                        </div>
+                      )}
+                      <div className="text-[11px] font-mono text-neutral-400 truncate mt-0.5">
+                        {tx.reference || tx.accountNumber}
+                      </div>
+                      <div className="text-[10px] text-neutral-500 mt-0.5">
+                        {new Date(tx.createdAt).toLocaleString()}
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                        tx.status === 'approved'
+                          ? 'bg-emerald-500/15 text-[#4ADE80] border border-emerald-500/30'
+                          : tx.status === 'rejected'
+                          ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                          : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                      }`}
+                    >
+                      {tx.status === 'approved'
+                        ? 'Successful'
+                        : tx.status === 'rejected'
+                        ? 'Failed'
+                        : 'Pending'}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Exact 2-Step QR Payment Checkout Modal */}
+      <DepositCheckoutModal
+        open={checkoutOpen}
+        method={activeMethod}
+        methodLabel={activeAccount.label}
+        merchantName={activeAccount.name}
+        merchantNumber={activeAccount.number}
+        qrUrl={activeAccount.qrUrl}
+        cryptoNetwork={settings.cryptoNetwork}
+        amount={parsedAmount || 0}
+        pkrAmount={parsedPkrEquivalent || 0}
+        isCrypto={isCrypto}
+        orderNumber={orderNumber}
+        initialPayerNumber={payerNumber}
+        submittedTx={submittedTx}
+        confirming={confirmingOrder}
+        checking={checkingResult}
+        checkMessage={checkMessage}
+        onClose={() => setCheckoutOpen(false)}
+        onConfirmAccount={handleConfirmAccount}
+        onCheckResult={handleCheckResult}
+        onDone={handleDoneCheckout}
       />
     </div>
   );

@@ -98,6 +98,7 @@ export function AdminPanel({
   const [selectedThreadUserId, setSelectedThreadUserId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const flash = (kind: 'ok' | 'err', text: string) => {
@@ -117,6 +118,7 @@ export function AdminPanel({
   };
 
   const fetchOverview = async () => {
+    setOverviewError(null);
     try {
       const [data] = await Promise.all([
         apiRequest<AdminOverview>('/api/admin/overview'),
@@ -150,7 +152,9 @@ export function AdminPanel({
         setTargetInput(String(data.settings.nextCrashTarget));
       }
     } catch (e) {
-      flash('err', e instanceof Error ? e.message : 'Failed to load admin overview.');
+      const errText = e instanceof Error ? e.message : 'Failed to load admin overview.';
+      setOverviewError(errText);
+      flash('err', errText);
     } finally {
       setLoading(false);
     }
@@ -469,6 +473,22 @@ export function AdminPanel({
         </button>
       </div>
 
+      {!loading && !overview && overviewError && (
+        <div className="rounded-xl bg-rose-500/12 border border-rose-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-rose-200">{overviewError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void fetchOverview();
+            }}
+            className="h-9 px-4 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer shrink-0"
+          >
+            Retry Loading Admin
+          </button>
+        </div>
+      )}
+
       {/* Live Master Strip */}
       <div className="rounded-2xl bg-[#1B1C1E] border border-[#2A2C30] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-5">
@@ -662,7 +682,11 @@ export function AdminPanel({
                             : 'text-neutral-400 hover:text-white'
                         }`}
                       >
-                        {status}
+                        {status === 'approved'
+                          ? 'Successful'
+                          : status === 'rejected'
+                          ? 'Failed'
+                          : status}
                         {status === 'pending' && pendingTxCount > 0 ? ` (${pendingTxCount})` : ''}
                       </button>
                     ))}
@@ -676,9 +700,17 @@ export function AdminPanel({
                       : overview.transactions.filter((t) => t.status === txFilter);
 
                   if (filteredTx.length === 0) {
+                    const filterLabel =
+                      txFilter === 'approved'
+                        ? 'successful '
+                        : txFilter === 'rejected'
+                        ? 'failed '
+                        : txFilter === 'pending'
+                        ? 'pending '
+                        : '';
                     return (
                       <p className="text-sm text-neutral-500 py-8 text-center">
-                        No {txFilter === 'all' ? '' : `${txFilter} `}requests yet.
+                        No {filterLabel}requests yet.
                       </p>
                     );
                   }
@@ -739,7 +771,7 @@ export function AdminPanel({
                                 {formatPKR(tx.amount)}
                               </td>
                               <td
-                                className={`py-3 pr-4 text-xs capitalize font-medium ${
+                                className={`py-3 pr-4 text-xs font-semibold ${
                                   tx.status === 'approved'
                                     ? 'text-[#4ADE80]'
                                     : tx.status === 'rejected'
@@ -747,7 +779,11 @@ export function AdminPanel({
                                     : 'text-amber-400'
                                 }`}
                               >
-                                {tx.status}
+                                {tx.status === 'approved'
+                                  ? 'Successful'
+                                  : tx.status === 'rejected'
+                                  ? 'Failed'
+                                  : 'Pending'}
                               </td>
                               <td className="py-3 text-right whitespace-nowrap">
                                 {tx.status === 'pending' ? (
@@ -758,7 +794,7 @@ export function AdminPanel({
                                       className="h-8 px-3 rounded-lg bg-[#28B800] hover:bg-[#24A600] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                                     >
                                       <Check className="w-3.5 h-3.5" />
-                                      Accept
+                                      Successful
                                     </button>
                                     <button
                                       type="button"
@@ -766,7 +802,7 @@ export function AdminPanel({
                                       className="h-8 px-3 rounded-lg bg-[#E5092F] hover:bg-[#C8082A] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                                     >
                                       <X className="w-3.5 h-3.5" />
-                                      Reject
+                                      Failed
                                     </button>
                                   </div>
                                 ) : (
@@ -916,74 +952,6 @@ export function AdminPanel({
                     })()}
                   </div>
 
-                  {/* Universal QR Wallet */}
-                  <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
-                    <div className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
-                      <QrCode className="w-3.5 h-3.5" />
-                      Universal QR Wallet
-                    </div>
-                    <input
-                      type="text"
-                      value={bankName}
-                      onChange={(e) => setBankName(e.target.value)}
-                      placeholder="Bank name (e.g. Meezan / HBL)"
-                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
-                    />
-                    <input
-                      type="text"
-                      value={bankAccountName}
-                      onChange={(e) => setBankAccountName(e.target.value)}
-                      placeholder="Account title"
-                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
-                    />
-                    <input
-                      type="text"
-                      value={bankAccountNumber}
-                      onChange={(e) => setBankAccountNumber(e.target.value)}
-                      placeholder="Account / IBAN number"
-                      className="w-full h-10 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-sky-400"
-                    />
-                    {(() => {
-                      const previewUrl =
-                        bankQrDraft === null
-                          ? ''
-                          : bankQrDraft || overview.settings.bankQrUrl || '';
-                      return (
-                        <div className="space-y-2 pt-1">
-                          {previewUrl && (
-                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
-                              <button
-                                type="button"
-                                onClick={() => setLightbox({ src: previewUrl, title: 'Bank / Universal QR Code' })}
-                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
-                              >
-                                <img src={previewUrl} alt="Bank QR" className="w-12 h-12 object-contain" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setBankQrDraft(null)}
-                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                Remove QR
-                              </button>
-                            </div>
-                          )}
-                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-sky-400 bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
-                            <ImagePlus className="w-3.5 h-3.5" />
-                            {previewUrl ? 'Replace QR Code' : 'Upload Bank QR'}
-                            <input
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp"
-                              onChange={(e) => handlePickQr('bank', e)}
-                              className="hidden"
-                            />
-                          </label>
-                        </div>
-                      );
-                    })()}
-                  </div>
-
                   {/* SadaPay */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#2A2C30]">
                     <div className="text-xs font-bold text-[#00D4A8] flex items-center gap-1.5">
@@ -1106,11 +1074,11 @@ export function AdminPanel({
                     })()}
                   </div>
 
-                  {/* Crypto ($1–$1,000 USD) */}
+                  {/* Crypto ($1–$1,000 USD) — Address Only */}
                   <div className="space-y-3 p-4 rounded-xl bg-[#111214] border border-[#26A17B]/45">
                     <div className="text-xs font-bold text-[#26A17B] flex items-center gap-1.5">
-                      <QrCode className="w-3.5 h-3.5" />
-                      Crypto Wallet ($1–$1,000 USD)
+                      <Copy className="w-3.5 h-3.5" />
+                      Crypto Wallet — Address Only ($1–$1,000 USD)
                     </div>
                     <select
                       value={cryptoNetwork}
@@ -1120,8 +1088,13 @@ export function AdminPanel({
                       <option value="USDT TRC20">USDT TRC20</option>
                       <option value="USDT BEP20">USDT BEP20</option>
                       <option value="USDT ERC20">USDT ERC20</option>
-                      <option value="BTC">Bitcoin (BTC)</option>
-                      <option value="Binance Pay">Binance Pay ID</option>
+                      <option value="BTC (Bitcoin)">BTC (Bitcoin)</option>
+                      <option value="ETH (Ethereum)">ETH (Ethereum)</option>
+                      <option value="SOL (Solana)">SOL (Solana)</option>
+                      <option value="BNB (BSC)">BNB (BSC)</option>
+                      <option value="TON (Toncoin)">TON (Toncoin)</option>
+                      <option value="TRX (Tron)">TRX (Tron)</option>
+                      <option value="Binance Pay">Binance Pay</option>
                     </select>
                     <input
                       type="text"
@@ -1142,45 +1115,9 @@ export function AdminPanel({
                         className="w-full h-9 px-3 rounded-lg bg-[#1B1C1E] border border-[#2A2C30] font-mono text-xs text-[#F5B942] focus:outline-none focus:border-[#26A17B]"
                       />
                     </label>
-                    {(() => {
-                      const previewUrl =
-                        cryptoQrDraft === null
-                          ? ''
-                          : cryptoQrDraft || overview.settings.cryptoQrUrl || '';
-                      return (
-                        <div className="space-y-2 pt-1">
-                          {previewUrl && (
-                            <div className="flex items-center gap-2.5 bg-[#1B1C1E] border border-[#2A2C30] rounded-lg p-2">
-                              <button
-                                type="button"
-                                onClick={() => setLightbox({ src: previewUrl, title: 'Crypto QR Code' })}
-                                className="bg-white p-1 rounded shrink-0 cursor-pointer"
-                              >
-                                <img src={previewUrl} alt="Crypto QR" className="w-12 h-12 object-contain" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setCryptoQrDraft(null)}
-                                className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                Remove QR
-                              </button>
-                            </div>
-                          )}
-                          <label className="w-full h-9 rounded-lg border border-dashed border-white/20 hover:border-[#26A17B] bg-[#1B1C1E] text-xs font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer">
-                            <ImagePlus className="w-3.5 h-3.5" />
-                            {previewUrl ? 'Replace QR Code' : 'Upload Crypto QR'}
-                            <input
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp"
-                              onChange={(e) => handlePickQr('crypto', e)}
-                              className="hidden"
-                            />
-                          </label>
-                        </div>
-                      );
-                    })()}
+                    <p className="text-[11px] text-neutral-400 leading-relaxed pt-1">
+                      Address-only mode: users copy this address to deposit and paste their wallet address to withdraw. No QR checkout popup is shown for Crypto.
+                    </p>
                   </div>
                 </div>
 
